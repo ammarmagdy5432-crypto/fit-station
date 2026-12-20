@@ -5,7 +5,9 @@ import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const UPLOADS_ROOT = path.resolve(__dirname, '../../uploads');
+const UPLOADS_ROOT = process.env.VERCEL
+  ? path.join('/tmp', 'fit-station-uploads')
+  : path.resolve(__dirname, '../../uploads');
 const PROOFS_DIR = path.join(UPLOADS_ROOT, 'payment-proofs');
 const PRODUCTS_DIR = path.join(UPLOADS_ROOT, 'products');
 
