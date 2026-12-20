@@ -1321,13 +1321,44 @@ export default function AdminDashboardPage() {
                       </div>
                     </div>
 
-                    <div className="text-xs text-[#5A665F] flex flex-wrap gap-x-4 gap-y-1">
+                    <div className="text-xs text-[#5A665F] flex flex-wrap items-center gap-x-4 gap-y-1.5">
                       <span>📍 {o.deliveryAddress}</span>
                       <span>💳 {o.paymentMethod}</span>
+                      {o.instaPayReference && <span>🧾 Ref: {o.instaPayReference}</span>}
                       <span>🎟️ {pick('أرصدة:', 'Credits:')} {o.usedCreditsCount}</span>
                       <span>
                         💰 {pick('الإجمالي:', 'Cash:')} <strong className="text-[#111814]">{Number(o.totalAmount)} EGP</strong>
                       </span>
+                      {o.instaPayProofPath && (
+                        <button
+                          type="button"
+                          onClick={() => setProofUrl(o.instaPayProofPath)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#129442]/12 hover:bg-[#129442] text-[#129442] hover:text-white text-[11px] font-extrabold transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>{pick('عرض إيصال إنستا باي', 'View InstaPay Receipt')}</span>
+                        </button>
+                      )}
+                      {o.status === 'PENDING' && (
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateOrderStatus(o.id, 'CONFIRMED')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#129442] hover:bg-[#0e7a36] text-white text-[11px] font-bold cursor-pointer"
+                          >
+                            <Check className="w-3.5 h-3.5" />
+                            <span>{pick('تأكيد الدفع', 'Confirm')}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateOrderStatus(o.id, 'CANCELLED')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            <span>{pick('رفض', 'Reject')}</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
 
                     {o.notes && (
@@ -1549,7 +1580,7 @@ export default function AdminDashboardPage() {
       {proofUrl && (
         <div
           onClick={() => {
-            URL.revokeObjectURL(proofUrl);
+            if (proofUrl.startsWith('blob:')) URL.revokeObjectURL(proofUrl);
             setProofUrl('');
           }}
           className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"

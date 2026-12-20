@@ -43,6 +43,8 @@ export const createOrderSchema = z.object({
   customerPhone: z.string().trim().min(10).max(20),
   deliveryAddress: z.string().trim().min(5).max(500),
   notes: z.string().trim().max(500).optional().default(''),
+  instaPayReference: z.string().trim().max(120).optional().default(''),
+  instaPayProofData: z.string().max(1500000).optional().default(''),
   useSubscriptionCredits: z.boolean().optional().default(false),
   items: z
     .array(

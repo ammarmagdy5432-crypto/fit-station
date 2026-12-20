@@ -132,6 +132,8 @@ const FRIES_PRICING = {
         ? customizationTotal > 0
           ? 'MIXED_CREDITS_AND_CASH'
           : 'SUBSCRIPTION_CREDITS'
+        : data.instaPayProofData
+        ? 'INSTAPAY'
         : 'CASH_ON_DELIVERY';
 
       const order = await tx.order.create({
@@ -144,6 +146,8 @@ const FRIES_PRICING = {
           customerPhone: data.customerPhone,
           deliveryAddress: data.deliveryAddress,
           notes: data.notes || null,
+          instaPayReference: data.instaPayReference || null,
+          instaPayProofPath: data.instaPayProofData || null,
           status: 'PENDING',
           paymentMethod,
           usedCreditsCount: creditsToDeduct,

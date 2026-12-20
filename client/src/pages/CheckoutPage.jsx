@@ -1,10 +1,34 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, CreditCard, MessageCircle, ShoppingBag } from 'lucide-react';
+import { Check, CheckCircle2, Copy, CreditCard, MessageCircle, ShoppingBag, Upload } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { api, WHATSAPP_NUMBER } from '../lib/api';
+import { api, INSTAPAY_NUMBER, WHATSAPP_NUMBER } from '../lib/api';
+
+function compressImageToDataUrl(file, maxDim = 900, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function CheckoutPage() {
   const { t, pick } = useI18n();
@@ -12,12 +36,21 @@ export default function CheckoutPage() {
   const { user, token, activeSubscription, refreshCustomer } = useAuth();
 
   const [customerName, setCustomerName] = useState(user?.fullName || '');
-  const [customerPhone, setCustomerPhone] = useState(user?.phone || '');
+  const [customerPhone, setCustomerPhone] = useState(
+    user?.phone && !String(user.phone).startsWith('gmail-') ? user.phone : ''
+  );
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [useCredits, setUseCredits] = useState(
     Boolean(activeSubscription && activeSubscription.remainingCredits >= totalMeals && totalMeals > 0)
   );
+
+  // InstaPay Payment Protocol state (same as Subscriptions!)
+  const [instaPayReference, setInstaPayReference] = useState('');
+  const [proofFile, setProofFile] = useState(null);
+  const [proofPreview, setProofPreview] = useState('');
+  const [copied, setCopied] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState(null);
@@ -28,10 +61,41 @@ export default function CheckoutPage() {
 
   const effectiveCredits = canUseCredits && useCredits ? totalMeals : 0;
   const cashDue = effectiveCredits > 0 ? customizationTotal : totalAmount;
+  const requiresInstaPay = cashDue > 0;
+
+  const copyInstaPay = () => {
+    navigator.clipboard?.writeText(INSTAPAY_NUMBER);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleProofChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError('');
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      setProofFile(file);
+      setProofPreview(dataUrl);
+    } catch (err) {
+      setError(err.message || pick('يرجى اختيار صورة صالحة لإيصال التحويل', 'Please select a valid receipt image'));
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (items.length === 0) return;
+
+    if (requiresInstaPay && !proofPreview) {
+      setError(
+        pick(
+          'يرجى إرفاق صورة إيصال تحويل إنستا باي لتأكيد الطلب.',
+          'Please upload your InstaPay transfer screenshot to confirm the order.'
+        )
+      );
+      return;
+    }
+
     setError('');
     setSubmitting(true);
 
@@ -42,6 +106,12 @@ export default function CheckoutPage() {
         deliveryAddress,
         notes,
         useSubscriptionCredits: Boolean(effectiveCredits > 0),
+        ...(requiresInstaPay
+          ? {
+              instaPayReference,
+              instaPayProofData: proofPreview,
+            }
+          : {}),
         items: items.map((item) => ({
           productId: item.productId,
           quantity: item.quantity,
@@ -57,7 +127,7 @@ export default function CheckoutPage() {
       const res = await api.createOrder(payload, token || undefined);
       setConfirmedOrder(res.order);
       clearCart();
-      if (token) await refreshCustomer();
+      if (token) refreshCustomer();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -81,6 +151,14 @@ export default function CheckoutPage() {
               <span>{t('checkout.orderNumber')}:</span>
               <span dir="ltr" className="font-mono text-[#129442]">{confirmedOrder.orderNumber}</span>
             </div>
+            {confirmedOrder.paymentMethod === 'INSTAPAY' || confirmedOrder.instaPayProofPath ? (
+              <p className="text-xs sm:text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-2xl p-3 font-semibold">
+                {pick(
+                  'تم استلام طلبك وإيصال تحويل إنستا باي بنجاح — جاري مراجعته وتأكيده من الإدارة للبدء في التحضير فوراً.',
+                  'Your order and InstaPay transfer receipt have been received — our team will verify it and begin preparing your order right away.'
+                )}
+              </p>
+            ) : null}
           </div>
 
           <div className="text-start bg-[#F7F8F5] rounded-2xl p-4 space-y-2 text-sm">
@@ -201,7 +279,7 @@ export default function CheckoutPage() {
             </label>
             <textarea
               required
-              rows={3}
+              rows={2}
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
               className="w-full px-4 py-3 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-[#129442]"
@@ -220,6 +298,89 @@ export default function CheckoutPage() {
             />
           </div>
 
+          {/* InstaPay Payment Protocol Box (Required whenever cashDue > 0) */}
+          {requiresInstaPay && (
+            <div className="p-5 rounded-2xl bg-[#F7F8F5] border border-[#129442]/30 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display font-extrabold text-base text-[#111814]">
+                  {pick('الدفع عبر إنستا باي (InstaPay)', 'Pay via InstaPay')}
+                </h2>
+                <span className="px-2.5 py-1 rounded-full bg-[#129442]/12 text-[#129442] text-xs font-extrabold">
+                  {cashDue} {t('brand.currency')}
+                </span>
+              </div>
+
+              <p className="text-xs text-[#5A665F] leading-relaxed">
+                {pick(
+                  'حوّل قيمة الطلب بالظبط على رقم إنستا باي التالي ثم ارفع صورة إيصال التحويل لتأكيد طلبك:',
+                  'Transfer the exact order total to our InstaPay number below, then upload the transfer receipt screenshot:'
+                )}
+              </p>
+
+              <div className="flex items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-neutral-200">
+                <span dir="ltr" className="font-mono text-xl font-extrabold text-[#111814]">
+                  {INSTAPAY_NUMBER}
+                </span>
+                <button
+                  type="button"
+                  onClick={copyInstaPay}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#129442]/10 text-[#129442] text-xs font-bold cursor-pointer"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copied ? t('instapay.copied') : t('instapay.copyNumber')}</span>
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#111814] mb-1">
+                  {t('instapay.refLabel')}
+                </label>
+                <input
+                  type="text"
+                  value={instaPayReference}
+                  onChange={(e) => setInstaPayReference(e.target.value)}
+                  placeholder="IPN-..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-neutral-300 text-sm focus:outline-none focus:border-[#129442]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#111814] mb-1.5">
+                  {t('instapay.uploadLabel')} *
+                </label>
+                <label className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 border-dashed border-neutral-300 hover:border-[#129442] bg-white cursor-pointer text-center transition-colors">
+                  {proofPreview ? (
+                    <img
+                      src={proofPreview}
+                      alt="InstaPay receipt"
+                      className="max-h-36 rounded-xl object-contain border border-neutral-200"
+                    />
+                  ) : (
+                    <Upload className="w-6 h-6 text-[#129442]" />
+                  )}
+                  <span className="text-xs font-bold text-[#111814]">
+                    {proofFile
+                      ? `${proofFile.name} (${pick('اضغط للتغيير', 'Tap to change')})`
+                      : t('instapay.uploadHint')}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={handleProofChange}
+                  />
+                </label>
+              </div>
+
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
+                {pick(
+                  'ملاحظة: يتم مراجعة إيصال إنستا باي وتأكيد الطلب من الإدارة للبدء في التحضير والتوصيل فوراً.',
+                  'Note: Your InstaPay receipt is reviewed by Fit Station admin to confirm and start preparing your order.'
+                )}
+              </div>
+            </div>
+          )}
+
           {error && (
             <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
               {error}
@@ -231,7 +392,11 @@ export default function CheckoutPage() {
             disabled={submitting || items.length === 0}
             className="w-full py-4 rounded-2xl bg-[#129442] hover:bg-[#0e7a36] disabled:opacity-50 text-white font-bold text-sm transition-colors cursor-pointer"
           >
-            {submitting ? t('checkout.placing') : t('checkout.placeOrder')}
+            {submitting
+              ? t('checkout.placing')
+              : requiresInstaPay
+              ? pick('إرسال الطلب وإيصال إنستا باي', 'Submit Order & InstaPay Receipt')
+              : t('checkout.placeOrder')}
           </button>
         </form>
 
@@ -258,6 +423,13 @@ export default function CheckoutPage() {
                       <div className="font-bold text-[#111814]">
                         {item.quantity}x {pick(item.nameAr, item.nameEn)}
                       </div>
+                      {item.riceType && (
+                        <div className="text-[11px] font-bold text-amber-800 mt-0.5">
+                          {item.riceType === 'BASMATI'
+                            ? pick('أرز بسمتي', 'Basmati Rice')
+                            : pick('أرز أبيض', 'White Rice')}
+                        </div>
+                      )}
                       {item.friesSize && item.friesSize !== 'NONE' && (
                         <div className="text-[11px] font-bold text-[#129442] mt-0.5">
                           {item.friesSize === 'LARGE'
