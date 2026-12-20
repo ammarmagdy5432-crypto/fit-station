@@ -22,14 +22,19 @@ export function createApp() {
     })
   );
 
-  const allowedOrigins = env.clientOrigin.split(',').map((o) => o.trim());
+  const allowedOrigins = env.clientOrigin
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
   app.use(
     cors({
       origin: (origin, callback) => {
+        const cleanOrigin = origin ? origin.replace(/\/+$/, '') : '';
         if (
           !origin ||
-          allowedOrigins.includes(origin) ||
-          (env.nodeEnv !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
+          allowedOrigins.includes(cleanOrigin) ||
+          /^https:\/\/[a-z0-9-]*fit-station[a-z0-9-]*\.vercel\.app$/i.test(cleanOrigin) ||
+          (env.nodeEnv !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(cleanOrigin))
         ) {
           return callback(null, true);
         }
