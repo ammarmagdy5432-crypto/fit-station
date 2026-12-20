@@ -52,22 +52,23 @@ function ShowcaseTile({ product, imageOverride, aspectClass = 'aspect-[4/3]', on
         src={imgUrl}
         alt={pick(product.nameAr, product.nameEn)}
         loading="lazy"
+        decoding="async"
       />
 
-      {/* Exact Qissa-style subtle hover scrim + crisp editorial caption */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080B09]/85 via-[#080B09]/15 to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-400" />
+      {/* Exact Qissa-style subtle hover scrim + clean minimal caption on mobile */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080B09]/85 via-[#080B09]/10 to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-400" />
 
-      <figcaption className="absolute inset-x-3.5 bottom-3 z-10 flex items-end justify-between gap-2 translate-y-1.5 opacity-90 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-400 ease-out">
+      <figcaption className="absolute inset-x-2.5 bottom-2 sm:inset-x-3.5 sm:bottom-3 z-10 flex items-end justify-between gap-1.5 sm:gap-2 sm:translate-y-1.5 opacity-95 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-400 ease-out">
         <div className="min-w-0 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
-          <div className="font-display text-sm sm:text-base font-extrabold text-[#F6F1E7] leading-snug truncate">
+          <div className="font-display text-xs sm:text-base font-extrabold text-[#F6F1E7] leading-tight truncate">
             {pick(product.nameAr, product.nameEn)}
           </div>
-          <div className="text-[11px] font-semibold text-neutral-300 flex items-center gap-1.5">
+          <div className="text-[10px] sm:text-[11px] font-semibold text-neutral-300 flex items-center gap-1 mt-0.5">
             {product.category && (
-              <span>{pick(product.category.nameAr, product.category.nameEn)}</span>
+              <span className="hidden sm:inline">{pick(product.category.nameAr, product.category.nameEn)} •</span>
             )}
             <span className="text-[#78C832] font-extrabold">
-              • {Number(product.price)} {t('brand.currency')}
+              {Number(product.price)} {t('brand.currency')}
             </span>
           </div>
         </div>
@@ -75,12 +76,12 @@ function ShowcaseTile({ product, imageOverride, aspectClass = 'aspect-[4/3]', on
         <button
           onClick={(e) => {
             e.stopPropagation();
-            onAdd(product);
+            onAdd(product, e);
           }}
           aria-label={t('featured.addToOrder')}
-          className="w-8 h-8 rounded-full bg-[#129442] hover:bg-[#15a84b] text-white flex items-center justify-center shadow-lg shrink-0 cursor-pointer"
+          className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-[#129442] hover:bg-[#15a84b] text-white flex items-center justify-center shadow-lg shrink-0 cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
         </button>
       </figcaption>
     </motion.figure>
@@ -337,7 +338,7 @@ export default function HomePage() {
                   imageOverride={item.imageOverride}
                   aspectClass={item.aspect}
                   onOpen={(slug) => navigate(`/meal/${slug}`)}
-                  onAdd={(p) => addItem(p, 1, [])}
+                  onAdd={(p, e) => addItem(p, 1, [], 'NONE', null, e)}
                   pick={pick}
                   t={t}
                 />
