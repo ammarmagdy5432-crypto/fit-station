@@ -1,0 +1,456 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  OPERATIONS_ADMIN
+  FINANCE_ADMIN
+}
+
+enum IngredientType {
+  RICE
+  CHICKEN
+  BEEF
+  VEGETABLES
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+enum OrderPaymentMethod {
+  CASH_ON_DELIVERY
+  SUBSCRIPTION_CREDITS
+  MIXED_CREDITS_AND_CASH
+}
+
+enum SubscriptionBillingCycle {
+  WEEKLY
+  MONTHLY
+}
+
+enum SubscriptionStatus {
+  PENDING_VERIFICATION
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  REJECTED
+}
+
+enum PaymentRequestStatus {
+  PENDING_VERIFICATION
+  CONFIRMED
+  REJECTED
+}
+
+enum CreditTransactionType {
+  SUBSCRIPTION_ACTIVATION
+  ORDER_DEDUCTION
+  ADMIN_ADD
+  ADMIN_DEDUCT
+  EXPIRATION
+}
+
+model User {
+  id                  String               @id @default(cuid())
+  fullName            String
+  email               String               @unique
+  phone               String               @unique
+  passwordHash        String
+  preferredLanguage   String               @default("ar")
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  addresses           CustomerAddress[]
+  orders              Order[]
+  subscriptions       Subscription[]
+  creditTransactions  CreditTransaction[]
+  paymentRequests     PaymentRequest[]
+  notifications       Notification[]
+  passwordResetTokens PasswordResetToken[]
+  auditLogs           AuditLog[]           @relation("AuditTargetUser")
+
+  @@index([email])
+  @@index([phone])
+}
+
+model Admin {
+  id                String           @id @default(cuid())
+  fullName          String
+  email             String           @unique
+  passwordHash      String
+  role              AdminRole        @default(SUPER_ADMIN)
+  isActive          Boolean          @default(true)
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  reviewedPayments  PaymentRequest[]
+  auditLogs         AuditLog[]       @relation("AuditActorAdmin")
+
+  @@index([email])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model CustomerAddress {
+  id        String   @id @default(cuid())
+  userId    String
+  label     String   @default("Home")
+  street    String
+  area      String
+  city      String   @default("Cairo")
+  notes     String?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Category {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  nameAr        String
+  nameEn        String
+  descriptionAr String
+  descriptionEn String
+  heroImage     String
+  accentColor   String    @default("#129442")
+  sortOrder     Int       @default(0)
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  products      Product[]
+
+  @@index([slug])
+}
+
+model Product {
+  id              String           @id @default(cuid())
+  slug            String           @unique
+  categoryId      String
+  nameAr          String
+  nameEn          String
+  descriptionAr   String
+  descriptionEn   String
+  price           Decimal          @db.Decimal(10, 2)
+  isFeatured      Boolean          @default(false)
+  isAvailable     Boolean          @default(true)
+  allowCustom     Boolean          @default(true)
+  sortOrder       Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  category        Category         @relation(fields: [categoryId], references: [id])
+  images          ProductImage[]
+  nutrition       NutritionalInfo?
+  standardPortion StandardPortion?
+  orderItems      OrderItem[]
+
+  @@index([categoryId])
+  @@index([isAvailable, isFeatured])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  altAr     String?
+  altEn     String?
+  isPrimary Boolean  @default(false)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model NutritionalInfo {
+  id           String  @id @default(cuid())
+  productId    String  @unique
+  calories     Int
+  proteinGrams Decimal @db.Decimal(6, 1)
+  netProtein   Decimal @db.Decimal(6, 1)
+  carbsGrams   Decimal @db.Decimal(6, 1)
+  fatGrams     Decimal @db.Decimal(6, 1)
+  notesAr      String?
+  notesEn      String?
+
+  product      Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model StandardPortion {
+  id              String  @id @default(cuid())
+  productId       String  @unique
+  riceGrams       Int     @default(0)
+  chickenGrams    Int     @default(0)
+  beefGrams       Int     @default(0)
+  vegetablesGrams Int     @default(0)
+  pastaGrams      Int     @default(0)
+  summaryAr       String
+  summaryEn       String
+
+  product         Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model CustomizationPricing {
+  id           String         @id @default(cuid())
+  ingredient   IngredientType @unique
+  nameAr       String
+  nameEn       String
+  pricePer100g Decimal        @db.Decimal(10, 2)
+  stepGrams    Int            @default(100)
+  maxExtra     Int            @default(500)
+  isActive     Boolean        @default(true)
+  updatedAt    DateTime       @updatedAt
+}
+
+model SubscriptionPlan {
+  id             String                   @id @default(cuid())
+  slug           String                   @unique
+  billingCycle   SubscriptionBillingCycle
+  nameAr         String
+  nameEn         String
+  subtitleAr     String
+  subtitleEn     String
+  mealCredits    Int
+  durationDays   Int                      @default(30)
+  totalPrice     Decimal                  @db.Decimal(10, 2)
+  pricePerMeal   Decimal                  @db.Decimal(10, 2)
+  isMixedProtein Boolean                  @default(false)
+  benefitsAr     String[]
+  benefitsEn     String[]
+  isPopular      Boolean                  @default(false)
+  isActive       Boolean                  @default(true)
+  sortOrder      Int                      @default(0)
+  createdAt      DateTime                 @default(now())
+  updatedAt      DateTime                 @updatedAt
+
+  subscriptions   Subscription[]
+  paymentRequests PaymentRequest[]
+}
+
+model Subscription {
+  id                 String              @id @default(cuid())
+  userId             String
+  planId             String
+  status             SubscriptionStatus  @default(PENDING_VERIFICATION)
+  purchasedAt        DateTime            @default(now())
+  activatedAt        DateTime?
+  expiresAt          DateTime?
+  totalCredits       Int
+  usedCredits        Int                 @default(0)
+  remainingCredits   Int                 @default(0)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan               SubscriptionPlan    @relation(fields: [planId], references: [id])
+  paymentRequest     PaymentRequest?
+  creditTransactions CreditTransaction[]
+  orders             Order[]
+
+  @@index([userId, status])
+  @@index([expiresAt])
+}
+
+model PaymentRequest {
+  id                String               @id @default(cuid())
+  userId            String
+  planId            String
+  subscriptionId    String?              @unique
+  status            PaymentRequestStatus @default(PENDING_VERIFICATION)
+  expectedAmount    Decimal              @db.Decimal(10, 2)
+  instaPayNumber    String               @default("01147179049")
+  paymentReference  String?
+  customerPhone     String
+  notes             String?
+  reviewedByAdminId String?
+  reviewedAt        DateTime?
+  rejectionReason   String?
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan              SubscriptionPlan     @relation(fields: [planId], references: [id])
+  subscription      Subscription?        @relation(fields: [subscriptionId], references: [id])
+  reviewedByAdmin   Admin?               @relation(fields: [reviewedByAdminId], references: [id])
+  proofUploads      PaymentProofUpload[]
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+model PaymentProofUpload {
+  id               String         @id @default(cuid())
+  paymentRequestId String
+  filePath         String
+  storageProvider  String         @default("local")
+  mimeType         String
+  fileSize         Int
+  originalName     String
+  createdAt        DateTime       @default(now())
+
+  paymentRequest   PaymentRequest @relation(fields: [paymentRequestId], references: [id], onDelete: Cascade)
+
+  @@index([paymentRequestId])
+}
+
+model CreditTransaction {
+  id             String                @id @default(cuid())
+  userId         String
+  subscriptionId String
+  orderId        String?
+  type           CreditTransactionType
+  amount         Int
+  balanceBefore  Int
+  balanceAfter   Int
+  reason         String
+  createdAt      DateTime              @default(now())
+
+  user           User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription   Subscription          @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  order          Order?                @relation(fields: [orderId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([subscriptionId])
+}
+
+model Order {
+  id                 String              @id @default(cuid())
+  orderNumber        String              @unique
+  userId             String?
+  subscriptionId     String?
+  isGuestOrder       Boolean             @default(true)
+  customerName       String
+  customerPhone      String
+  deliveryAddress    String
+  notes              String?
+  status             OrderStatus         @default(PENDING)
+  paymentMethod      OrderPaymentMethod  @default(CASH_ON_DELIVERY)
+  usedCreditsCount   Int                 @default(0)
+  mealSubtotal       Decimal             @db.Decimal(10, 2)
+  customizationTotal Decimal             @db.Decimal(10, 2) @default(0)
+  totalAmount        Decimal             @db.Decimal(10, 2)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  user               User?               @relation(fields: [userId], references: [id])
+  subscription       Subscription?       @relation(fields: [subscriptionId], references: [id])
+  items              OrderItem[]
+  creditTransactions CreditTransaction[]
+
+  @@index([orderNumber])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id                     String                   @id @default(cuid())
+  orderId                String
+  productId              String
+  productNameAr          String
+  productNameEn          String
+  quantity               Int                      @default(1)
+  unitPrice              Decimal                  @db.Decimal(10, 2)
+  paidWithCredit         Boolean                  @default(false)
+  customizationExtraCost Decimal                  @db.Decimal(10, 2) @default(0)
+  lineTotal              Decimal                  @db.Decimal(10, 2)
+
+  order                  Order                    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product                Product                  @relation(fields: [productId], references: [id])
+  customizations         OrderItemCustomization[]
+
+  @@index([orderId])
+}
+
+model OrderItemCustomization {
+  id            String         @id @default(cuid())
+  orderItemId   String
+  ingredient    IngredientType
+  standardGrams Int
+  selectedGrams Int
+  extraGrams    Int            @default(0)
+  extraPrice    Decimal        @db.Decimal(10, 2) @default(0)
+
+  orderItem     OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@index([orderItemId])
+}
+
+model AuditLog {
+  id               String   @id @default(cuid())
+  adminId          String
+  targetUserId     String?
+  action           String
+  previousBalance  Int?
+  newBalance       Int?
+  adjustmentAmount Int?
+  reason           String
+  metadata         Json?
+  createdAt        DateTime @default(now())
+
+  admin            Admin    @relation("AuditActorAdmin", fields: [adminId], references: [id])
+  targetUser       User?    @relation("AuditTargetUser", fields: [targetUserId], references: [id])
+
+  @@index([adminId, createdAt])
+  @@index([targetUserId, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  titleAr   String
+  titleEn   String
+  messageAr String
+  messageEn String
+  type      String   @default("INFO")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model Offer {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  titleAr       String
+  titleEn       String
+  descriptionAr String
+  descriptionEn String
+  discountType  String    @default("PERCENT")
+  discountValue Decimal   @db.Decimal(10, 2)
+  startsAt      DateTime?
+  endsAt        DateTime?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}

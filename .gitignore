@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Environment secrets (NEVER commit!)
+.env
+.env.local
+server/.env
+server.env.txt
+client/.env
+client/.env.local
+
+# Unused heavy animation frames
+client/public/assets/burger/
+
+# Build outputs
+dist/
+client/dist/
+
+# Local uploads & logs
+server/uploads/
+*.log
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/

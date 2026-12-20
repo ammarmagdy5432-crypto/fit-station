@@ -1,0 +1,17 @@
+{
+  "name": "fit-station-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fit Station — Premium 3D Healthy Food E-Commerce & Subscription Platform (Egypt)",
+  "scripts": {
+    "dev": "start-fit-station.bat",
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "db:generate": "npm --prefix server run db:generate",
+    "db:migrate": "npm --prefix server run db:migrate",
+    "db:seed": "npm --prefix server run db:seed",
+    "test:server": "npm --prefix server test"
+  }
+}

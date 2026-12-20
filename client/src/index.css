@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+:root {
+  --fs-obsidian: #0a0e0c;
+  --fs-surface-dark: #121915;
+  --fs-alabaster: #f7f8f5;
+  --fs-emerald: #129442;
+  --fs-emerald-deep: #0b6a2e;
+  --fs-lime: #78c832;
+  --fs-ink: #111814;
+  --fs-muted: #5a665f;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html[dir="rtl"] body {
+  font-family: 'Readex Pro', 'Baloo Bhaijaan 2', system-ui, -apple-system, sans-serif;
+}
+
+html[dir="ltr"] body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+html[dir="ltr"] .font-display {
+  font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+}
+
+html[dir="rtl"] .font-display {
+  font-family: 'Baloo Bhaijaan 2', 'Readex Pro', sans-serif;
+}
+
+/* Custom minimal scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #eff2ec;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b9c5bc;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #129442;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Exact Qissa-style editorial multi-column masonry */
+.fs-masonry-container {
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 90px);
+}
+
+.fs-masonry {
+  columns: 3;
+  column-gap: clamp(12px, 1.6vw, 20px);
+}
+
+@media (max-width: 900px) {
+  .fs-masonry {
+    columns: 2;
+  }
+}
+
+@media (max-width: 560px) {
+  .fs-masonry {
+    columns: 1;
+  }
+}
+
+.fs-masonry-item {
+  break-inside: avoid;
+  margin-bottom: clamp(12px, 1.6vw, 20px);
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.fs-masonry-item img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.fs-masonry-item:hover img {
+  transform: scale(1.06);
+}
