@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { I18nProvider } from './i18n/I18nContext';
 import { AuthProvider } from './context/AuthContext';
@@ -12,17 +12,27 @@ import FloatingContact from './components/FloatingContact';
 import MobileCartBar from './components/MobileCartBar';
 import CartDrawer from './components/CartDrawer';
 import HomePage from './pages/HomePage';
-import MenuPage from './pages/MenuPage';
-import CategoryPage from './pages/CategoryPage';
-import MealPage from './pages/MealPage';
-import SubscriptionsPage from './pages/SubscriptionsPage';
-import LegalPage from './pages/LegalPage';
-import ModelPreviewPage from './pages/ModelPreviewPage';
-import CheckoutPage from './pages/CheckoutPage';
-import AuthPage from './pages/AuthPage';
-import DashboardPage from './pages/DashboardPage';
-import AdminLoginPage from './pages/AdminLoginPage';
-import AdminDashboardPage from './pages/AdminDashboardPage';
+
+// Lazy-loaded routes so the initial Homepage bundle stays tiny & ultra-fast
+const MenuPage = lazy(() => import('./pages/MenuPage'));
+const CategoryPage = lazy(() => import('./pages/CategoryPage'));
+const MealPage = lazy(() => import('./pages/MealPage'));
+const SubscriptionsPage = lazy(() => import('./pages/SubscriptionsPage'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
+const ModelPreviewPage = lazy(() => import('./pages/ModelPreviewPage'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const DashboardPage = lazy(() => import('./pages/DashboardPage'));
+const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage'));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
+
+function PageLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="w-8 h-8 rounded-full border-3 border-[#129442]/25 border-t-[#129442] animate-spin" />
+    </div>
+  );
+}
 
 export default function App() {
   return (
@@ -38,23 +48,25 @@ export default function App() {
                     <CategorySubNav />
                   </div>
                   <div className="flex-1">
-                    <Routes>
-                      <Route path="/" element={<HomePage />} />
-                      <Route path="/menu" element={<MenuPage />} />
-                      <Route path="/category/:slug" element={<CategoryPage />} />
-                      <Route path="/meal/:slug" element={<MealPage />} />
-                      <Route path="/subscriptions" element={<SubscriptionsPage />} />
-                      <Route path="/privacy" element={<LegalPage type="privacy" />} />
-                      <Route path="/terms" element={<LegalPage type="terms" />} />
-                      <Route path="/subscription-policy" element={<LegalPage type="subscription" />} />
-                      <Route path="/delivery-refund" element={<LegalPage type="delivery" />} />
-                      <Route path="/preview-3d" element={<ModelPreviewPage />} />
-                      <Route path="/checkout" element={<CheckoutPage />} />
-                      <Route path="/auth" element={<AuthPage />} />
-                      <Route path="/dashboard" element={<DashboardPage />} />
-                      <Route path="/admin" element={<AdminLoginPage />} />
-                      <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-                    </Routes>
+                    <Suspense fallback={<PageLoader />}>
+                      <Routes>
+                        <Route path="/" element={<HomePage />} />
+                        <Route path="/menu" element={<MenuPage />} />
+                        <Route path="/category/:slug" element={<CategoryPage />} />
+                        <Route path="/meal/:slug" element={<MealPage />} />
+                        <Route path="/subscriptions" element={<SubscriptionsPage />} />
+                        <Route path="/privacy" element={<LegalPage type="privacy" />} />
+                        <Route path="/terms" element={<LegalPage type="terms" />} />
+                        <Route path="/subscription-policy" element={<LegalPage type="subscription" />} />
+                        <Route path="/delivery-refund" element={<LegalPage type="delivery" />} />
+                        <Route path="/preview-3d" element={<ModelPreviewPage />} />
+                        <Route path="/checkout" element={<CheckoutPage />} />
+                        <Route path="/auth" element={<AuthPage />} />
+                        <Route path="/dashboard" element={<DashboardPage />} />
+                        <Route path="/admin" element={<AdminLoginPage />} />
+                        <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+                      </Routes>
+                    </Suspense>
                   </div>
                   <Footer />
                   <FloatingContact />
