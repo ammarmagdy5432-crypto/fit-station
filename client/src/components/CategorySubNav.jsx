@@ -21,7 +21,7 @@ export default function CategorySubNav() {
 
   return (
     <div className="sticky top-16 sm:top-18 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/90 shadow-xs">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-2.5 flex items-center justify-start sm:justify-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
+      <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-2.5 grid grid-cols-4 gap-1.5 sm:flex sm:items-center sm:justify-center sm:gap-3">
         {CATEGORY_LINKS.map((item) => {
           const Icon = item.icon;
           return (
@@ -29,7 +29,7 @@ export default function CategorySubNav() {
               key={item.slug}
               to={`/category/${item.slug}`}
               className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-extrabold whitespace-nowrap transition-all shrink-0 ${
+                `inline-flex items-center justify-center gap-1 sm:gap-2 px-1.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-extrabold whitespace-nowrap transition-all ${
                   isActive
                     ? 'bg-[#129442] text-white shadow-md shadow-[#129442]/25'
                     : 'bg-[#F2F4EF] text-[#111814] hover:bg-[#129442]/12 hover:text-[#129442]'
@@ -37,7 +37,7 @@ export default function CategorySubNav() {
               }
             >
               <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span>{t(item.key)}</span>
+              <span className="truncate">{t(item.key)}</span>
             </NavLink>
           );
         })}

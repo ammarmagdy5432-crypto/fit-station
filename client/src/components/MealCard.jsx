@@ -151,7 +151,7 @@ export default function MealCard({ product, glass = false, index = 0 }) {
           <button
             onClick={(e) => {
               e.stopPropagation();
-              addItem(product, 1, []);
+              addItem(product, 1, [], 'NONE', null, e);
             }}
             className={`inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl text-white text-[11px] font-bold transition-colors cursor-pointer shrink-0 ${
               glass

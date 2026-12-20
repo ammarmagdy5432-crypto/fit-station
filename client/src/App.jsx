@@ -11,6 +11,7 @@ import Footer from './components/Footer';
 import FloatingContact from './components/FloatingContact';
 import MobileCartBar from './components/MobileCartBar';
 import CartDrawer from './components/CartDrawer';
+import FlyToCartOverlay from './components/FlyToCartOverlay';
 import HomePage from './pages/HomePage';
 
 // Lazy-loaded routes so the initial Homepage bundle stays tiny & ultra-fast
@@ -72,6 +73,7 @@ export default function App() {
                   <FloatingContact />
                   <MobileCartBar />
                   <CartDrawer />
+                  <FlyToCartOverlay />
                 </div>
               </BrowserRouter>
             </CartProvider>

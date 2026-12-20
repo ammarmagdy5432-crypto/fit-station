@@ -50,7 +50,7 @@ export default function MealPage() {
   const navigate = useNavigate();
   const { t, pick, isRTL } = useI18n();
   const { products, pricingList, loading } = useCatalog();
-  const { addItem } = useCart();
+  const { addItem, displayTotalMeals, cartPulse, setIsDrawerOpen } = useCart();
 
   const [quantity, setQuantity] = useState(1);
   const [selectedGrams, setSelectedGrams] = useState({});
@@ -189,14 +189,14 @@ export default function MealPage() {
         extraPrice: r.extraPrice,
       }));
 
-  const handleAddToCart = () => {
-    addItem(product, quantity, buildCustomizations(), friesSize, isRiceMeal ? riceType : null);
+  const handleAddToCart = (e) => {
+    addItem(product, quantity, buildCustomizations(), friesSize, isRiceMeal ? riceType : null, e);
     setAddedToast(true);
     setTimeout(() => setAddedToast(false), 2500);
   };
 
-  const handleOrderNow = () => {
-    addItem(product, quantity, buildCustomizations(), friesSize, isRiceMeal ? riceType : null);
+  const handleOrderNow = (e) => {
+    addItem(product, quantity, buildCustomizations(), friesSize, isRiceMeal ? riceType : null, e);
     navigate('/checkout');
   };
 
@@ -560,18 +560,35 @@ export default function MealPage() {
       {/* Other Categories Strip */}
       <OtherSectionsStrip exclude={product.category ? [product.category.slug] : []} />
 
-      {/* Mobile Sticky Bottom Order Bar (thumb-friendly live total + Add to Cart) */}
-      <div className="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-white/95 backdrop-blur-md border-t border-neutral-200 px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-6px_24px_rgba(0,0,0,0.08)]">
+      {/* Mobile Sticky Bottom Order Bar (thumb-friendly live total + Add to Cart + Cart Icon Target) */}
+      <div className="fixed bottom-0 inset-x-0 z-40 sm:hidden bg-white/95 backdrop-blur-md border-t border-neutral-200 px-3.5 py-3 flex items-center justify-between gap-2.5 shadow-[0_-6px_24px_rgba(0,0,0,0.08)]">
+        <button
+          type="button"
+          data-cart-target="mobile"
+          data-allow-overflow="true"
+          onClick={() => setIsDrawerOpen(true)}
+          className={`relative w-11 h-11 rounded-2xl bg-[#0A0E0C] text-white flex items-center justify-center shrink-0 cursor-pointer transition-transform ${
+            cartPulse ? 'scale-115' : 'scale-100'
+          }`}
+          aria-label={t('nav.cart')}
+        >
+          <ShoppingBag className="w-5 h-5 text-[#78C832]" />
+          {displayTotalMeals > 0 && (
+            <span className="absolute -top-1.5 -end-1.5 min-w-5 h-5 px-1 rounded-full bg-[#78C832] text-[#0A0E0C] text-[10px] font-extrabold flex items-center justify-center">
+              {displayTotalMeals}
+            </span>
+          )}
+        </button>
         <div>
-          <div className="text-[11px] text-[#5A665F]">{t('cart.total')}</div>
-          <div className="font-display text-lg font-extrabold text-[#111814]">
+          <div className="text-[10px] text-[#5A665F]">{t('cart.total')}</div>
+          <div className="font-display text-base font-extrabold text-[#111814]">
             {totalForQty}{' '}
             <span className="text-xs font-bold text-[#129442]">{t('brand.currency')}</span>
           </div>
         </div>
         <button
           onClick={handleAddToCart}
-          className="flex-1 max-w-[210px] inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#129442] hover:bg-[#0e7a36] text-white font-extrabold text-sm shadow-md cursor-pointer"
+          className="flex-1 max-w-[190px] inline-flex items-center justify-center gap-1.5 py-3 px-3.5 rounded-2xl bg-[#129442] hover:bg-[#0e7a36] text-white font-extrabold text-xs shadow-md cursor-pointer"
         >
           {addedToast ? <Check className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4" />}
           <span>

@@ -9,14 +9,12 @@ export default function Hero3DBurger({ onExploreMenu, onExploreSubscriptions }) 
   const chefRef = useRef(null);
 
   // Window scroll-driven curved path across the first 100vh:
-  // First drifts LEFT, then curves UPWARD, stopping cleanly at 100vh
+  // Direct GPU-accelerated transform (zero spring lag on mobile touch scroll!)
   const { scrollY } = useScroll();
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
 
-  const rawScrollX = useTransform(scrollY, [0, vh * 0.45, vh], [0, -95, -120], { clamp: true });
-  const rawScrollY = useTransform(scrollY, [0, vh * 0.4, vh], [0, -18, -165], { clamp: true });
-  const panScrollX = useSpring(rawScrollX, { stiffness: 90, damping: 22 });
-  const panScrollY = useSpring(rawScrollY, { stiffness: 90, damping: 22 });
+  const panScrollX = useTransform(scrollY, [0, vh * 0.45, vh], [0, -85, -115], { clamp: true });
+  const panScrollY = useTransform(scrollY, [0, vh * 0.4, vh], [0, -18, -155], { clamp: true });
 
   // Opposite-direction mouse repel physics for the bottom-right grill skillet
   const rawX = useMotionValue(0);
@@ -127,42 +125,42 @@ export default function Hero3DBurger({ onExploreMenu, onExploreSubscriptions }) 
         aria-hidden="true"
       />
 
-      {/* Top-Left Stage: Chef Hand + Floating Chicken Breast (clear framing, zero text collision) */}
+      {/* Top-Left Stage: Chef Hand + Floating Chicken Breast (larger on mobile, clear framing) */}
       <motion.div
         ref={chefRef}
         initial={{ opacity: 0, x: -24 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-        className="pointer-events-none select-none absolute -left-10 sm:-left-14 lg:-left-16 xl:-left-14 top-2 sm:top-4 lg:top-6 z-0 w-[230px] sm:w-[340px] lg:w-[430px] xl:w-[510px] aspect-[16/9] opacity-80 sm:opacity-95"
+        className="pointer-events-none select-none absolute -left-12 sm:-left-14 lg:-left-16 xl:-left-14 top-1 sm:top-4 lg:top-6 z-0 w-[295px] sm:w-[360px] lg:w-[440px] xl:w-[520px] aspect-[16/9] opacity-85 sm:opacity-95 will-change-transform"
         aria-hidden="true"
       >
         {/* Layer 1: Chef Hand & Flaming Spatula */}
-        <motion.div style={{ x: chefFollowX, y: chefFollowY }} className="absolute inset-0">
+        <motion.div style={{ x: chefFollowX, y: chefFollowY }} className="absolute inset-0 will-change-transform">
           <motion.img
             src="/assets/hero-chef-hand-fire.webp"
             alt=""
             animate={{ y: [0, -5, 0], rotate: [0, 0.6, 0] }}
             transition={{ duration: 10.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-full h-full object-contain drop-shadow-[0_18px_35px_rgba(0,0,0,0.65)]"
+            className="w-full h-full object-contain sm:drop-shadow-[0_18px_35px_rgba(0,0,0,0.65)]"
           />
         </motion.div>
 
         {/* Layer 2: Grilled Chicken Breast floating independently mid-air */}
-        <motion.div style={{ x: chickenFollowX, y: chickenFollowY }} className="absolute inset-0">
+        <motion.div style={{ x: chickenFollowX, y: chickenFollowY }} className="absolute inset-0 will-change-transform">
           <motion.img
             src="/assets/hero-chef-chicken.png"
             alt=""
             animate={{ y: [0, -13, 0], rotate: [0, 1.6, 0] }}
             transition={{ duration: 8.8, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-            className="w-full h-full object-contain drop-shadow-[0_22px_38px_rgba(0,0,0,0.75)]"
+            className="w-full h-full object-contain sm:drop-shadow-[0_22px_38px_rgba(0,0,0,0.75)]"
           />
         </motion.div>
       </motion.div>
 
-      {/* Bottom-Right Stage: Sizzling Grill Skillet (clear framing, curved scroll + mouse repel) */}
+      {/* Bottom-Right Stage: Sizzling Grill Skillet (60fps GPU scroll on mobile + mouse repel on desktop) */}
       <motion.div
-        style={{ x: panScrollX, y: panScrollY }}
-        className="pointer-events-none select-none absolute -right-4 sm:-right-2 lg:right-2 bottom-0 sm:bottom-2 lg:bottom-4 z-0 w-[200px] sm:w-[300px] lg:w-[370px] xl:w-[440px] opacity-80 sm:opacity-95"
+        style={{ x: panScrollX, y: panScrollY, translateZ: 0 }}
+        className="pointer-events-none select-none absolute -right-4 sm:-right-2 lg:right-2 bottom-0 sm:bottom-2 lg:bottom-4 z-0 w-[210px] sm:w-[300px] lg:w-[370px] xl:w-[440px] opacity-85 sm:opacity-95 will-change-transform"
         aria-hidden="true"
       >
         <motion.div
@@ -171,13 +169,14 @@ export default function Hero3DBurger({ onExploreMenu, onExploreSubscriptions }) 
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 1.1, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
           style={{ x: repelX, y: repelY }}
+          className="will-change-transform"
         >
           <motion.img
             src="/assets/hero-grill-pan.webp"
             alt=""
-            animate={{ y: [0, -10, 0], rotate: [0, -1.2, 0] }}
+            animate={{ y: [0, -8, 0] }}
             transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-full h-auto object-contain drop-shadow-[0_22px_40px_rgba(0,0,0,0.7)]"
+            className="w-full h-auto object-contain sm:drop-shadow-[0_22px_40px_rgba(0,0,0,0.7)]"
           />
         </motion.div>
       </motion.div>

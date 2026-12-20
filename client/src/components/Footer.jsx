@@ -9,9 +9,9 @@ export default function Footer() {
 
   return (
     <footer id="contact" className="relative z-10 bg-[#0A0E0C] text-neutral-300 border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-8">
         {/* Brand */}
-        <div className="space-y-4">
+        <div className="lg:col-span-4 space-y-4">
           <div className="flex items-center gap-3">
             <img src="/assets/logo.jpg" alt="Fit Station" className="h-12 w-12 rounded-xl bg-white p-0.5 object-cover" />
             <div>
@@ -24,43 +24,46 @@ export default function Footer() {
           <p className="text-sm text-neutral-400 leading-relaxed max-w-sm">{t('footer.about')}</p>
         </div>
 
-        {/* Quick Links */}
-        <div className="space-y-3">
-          <h4 className="font-bold text-white text-sm uppercase tracking-wider">{t('footer.quickLinks')}</h4>
-          <div className="flex flex-col gap-2 text-sm">
-            <Link to="/menu" className="hover:text-[#78C832] transition-colors">{t('nav.allMeals')}</Link>
-            <Link to="/category/chicken" className="hover:text-[#78C832] transition-colors">{t('nav.chicken')}</Link>
-            <Link to="/category/beef" className="hover:text-[#78C832] transition-colors">{t('nav.beef')}</Link>
-            <Link to="/category/pasta" className="hover:text-[#78C832] transition-colors">{t('nav.pasta')}</Link>
-            <Link to="/category/salads" className="hover:text-[#78C832] transition-colors">{t('nav.salads')}</Link>
-            <Link to="/subscriptions" className="hover:text-[#78C832] transition-colors">{t('nav.subscriptions')}</Link>
+        {/* Quick Links & Policies — Side-by-side in the same row on Mobile & Desktop! */}
+        <div className="lg:col-span-5 grid grid-cols-2 gap-6 sm:gap-8">
+          {/* Quick Links */}
+          <div className="space-y-3">
+            <h4 className="font-bold text-white text-xs sm:text-sm uppercase tracking-wider">{t('footer.quickLinks')}</h4>
+            <div className="flex flex-col gap-2 text-xs sm:text-sm">
+              <Link to="/menu" className="hover:text-[#78C832] transition-colors">{t('nav.allMeals')}</Link>
+              <Link to="/category/chicken" className="hover:text-[#78C832] transition-colors">{t('nav.chicken')}</Link>
+              <Link to="/category/beef" className="hover:text-[#78C832] transition-colors">{t('nav.beef')}</Link>
+              <Link to="/category/pasta" className="hover:text-[#78C832] transition-colors">{t('nav.pasta')}</Link>
+              <Link to="/category/salads" className="hover:text-[#78C832] transition-colors">{t('nav.salads')}</Link>
+              <Link to="/subscriptions" className="hover:text-[#78C832] transition-colors">{t('nav.subscriptions')}</Link>
+            </div>
           </div>
-        </div>
 
-        {/* Policies & Legal */}
-        <div className="space-y-3">
-          <h4 className="font-bold text-white text-sm uppercase tracking-wider">
-            {pick('السياسات والشروط', 'Policies & Legal')}
-          </h4>
-          <div className="flex flex-col gap-2 text-sm">
-            <Link to="/privacy" className="hover:text-[#78C832] transition-colors">
-              {pick('سياسة الخصوصية', 'Privacy Policy')}
-            </Link>
-            <Link to="/terms" className="hover:text-[#78C832] transition-colors">
-              {pick('الشروط والأحكام', 'Terms & Conditions')}
-            </Link>
-            <Link to="/subscription-policy" className="hover:text-[#78C832] transition-colors">
-              {pick('سياسة الاشتراكات وإنستا باي', 'Subscription & InstaPay Policy')}
-            </Link>
-            <Link to="/delivery-refund" className="hover:text-[#78C832] transition-colors">
-              {pick('سياسة التوصيل والاسترجاع', 'Delivery & Refund Policy')}
-            </Link>
-            <Link to="/dashboard" className="hover:text-[#78C832] transition-colors">{t('nav.dashboard')}</Link>
+          {/* Policies & Legal */}
+          <div className="space-y-3">
+            <h4 className="font-bold text-white text-xs sm:text-sm uppercase tracking-wider">
+              {pick('السياسات والشروط', 'Policies & Legal')}
+            </h4>
+            <div className="flex flex-col gap-2 text-xs sm:text-sm">
+              <Link to="/privacy" className="hover:text-[#78C832] transition-colors">
+                {pick('سياسة الخصوصية', 'Privacy Policy')}
+              </Link>
+              <Link to="/terms" className="hover:text-[#78C832] transition-colors">
+                {pick('الشروط والأحكام', 'Terms & Conditions')}
+              </Link>
+              <Link to="/subscription-policy" className="hover:text-[#78C832] transition-colors">
+                {pick('سياسة الاشتراكات وإنستا باي', 'Subscription & InstaPay Policy')}
+              </Link>
+              <Link to="/delivery-refund" className="hover:text-[#78C832] transition-colors">
+                {pick('سياسة التوصيل والاسترجاع', 'Delivery & Refund Policy')}
+              </Link>
+              <Link to="/dashboard" className="hover:text-[#78C832] transition-colors">{t('nav.dashboard')}</Link>
+            </div>
           </div>
         </div>
 
         {/* Contact */}
-        <div className="space-y-4">
+        <div className="lg:col-span-3 space-y-4">
           <h4 className="font-bold text-white text-sm uppercase tracking-wider">{t('footer.contactTitle')}</h4>
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2 text-white font-semibold">
