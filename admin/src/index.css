@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+html[dir="rtl"] body {
+  font-family: 'Readex Pro', 'Baloo Bhaijaan 2', system-ui, -apple-system, sans-serif;
+}
+
+html[dir="ltr"] body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+html[dir="rtl"] .font-display {
+  font-family: 'Baloo Bhaijaan 2', 'Readex Pro', sans-serif;
+}
+
+/* Thermal 80mm & A4 Clean Receipt Printing */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #printable-order-receipt,
+  #printable-order-receipt * {
+    visibility: visible !important;
+  }
+  #printable-order-receipt {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 80mm !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 6mm !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
