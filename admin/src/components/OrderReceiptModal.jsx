@@ -9,6 +9,13 @@ const INGREDIENT_AR = {
   VEGETABLES: 'خضار',
 };
 
+const PAYMENT_METHOD_AR = {
+  INSTAPAY: 'إنستا باي',
+  CASH_ON_DELIVERY: 'دفع عند الاستلام',
+  SUBSCRIPTION_CREDITS: 'رصيد اشتراك',
+  MIXED_CREDITS_AND_CASH: 'رصيد اشتراك + إضافات',
+};
+
 export default function OrderReceiptModal({ order, onClose }) {
   const { pick } = useI18n();
   if (!order) return null;
@@ -49,8 +56,8 @@ export default function OrderReceiptModal({ order, onClose }) {
               alt="Fit Station"
               className="w-12 h-12 rounded-xl mx-auto object-cover border border-neutral-200"
             />
-            <div className="font-display text-lg font-extrabold tracking-wide">FIT STATION KITCHEN</div>
-            <div className="text-[11px] text-neutral-600">Healthy Meals • Egypt • 01147179049</div>
+            <div className="font-display text-lg font-extrabold tracking-wide">مطبخ فيت ستيشن</div>
+            <div className="text-[11px] text-neutral-600">وجبات صحية • مصر • 01147179049</div>
           </div>
 
           {/* Order Meta */}
@@ -64,12 +71,12 @@ export default function OrderReceiptModal({ order, onClose }) {
               <span dir="ltr">{new Date(order.createdAt).toLocaleString()}</span>
             </div>
             <div className="flex items-center justify-between text-[11px]">
-              <span className="text-neutral-600">{pick('طريقة الدفع:', 'Payment:')}</span>
-              <span className="font-bold">{order.paymentMethod}</span>
+              <span className="text-neutral-600">طريقة الدفع:</span>
+              <span className="font-bold">{PAYMENT_METHOD_AR[order.paymentMethod] || order.paymentMethod}</span>
             </div>
             {order.instaPayReference && (
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-neutral-600">InstaPay Ref:</span>
+                <span className="text-neutral-600">رقم عملية إنستا باي:</span>
                 <span dir="ltr" className="font-mono font-bold">{order.instaPayReference}</span>
               </div>
             )}
@@ -109,7 +116,7 @@ export default function OrderReceiptModal({ order, onClose }) {
                     {it.paidWithCredit
                       ? pick('رصيد', 'Credit') +
                         (Number(it.customizationExtraCost) > 0 ? ` +${Number(it.customizationExtraCost)}` : '')
-                      : `${Number(it.lineTotal)} EGP`}
+                      : `${Number(it.lineTotal)} ج.م`}
                   </span>
                 </div>
                 {it.customizations?.length > 0 && (
@@ -132,18 +139,18 @@ export default function OrderReceiptModal({ order, onClose }) {
               </div>
             )}
             <div className="flex items-center justify-between text-[11px] text-neutral-600">
-              <span>{pick('إجمالي الوجبات:', 'Meals Subtotal:')}</span>
-              <span>{Number(order.mealSubtotal || 0)} EGP</span>
+              <span>إجمالي الوجبات:</span>
+              <span>{Number(order.mealSubtotal || 0)} ج.م</span>
             </div>
             {Number(order.customizationTotal || 0) > 0 && (
               <div className="flex items-center justify-between text-[11px] text-neutral-600">
-                <span>{pick('إضافات الجرامات / البطاطس:', 'Extras:')}</span>
-                <span>+{Number(order.customizationTotal)} EGP</span>
+                <span>إضافات الجرامات / البطاطس:</span>
+                <span>+{Number(order.customizationTotal)} ج.م</span>
               </div>
             )}
             <div className="flex items-center justify-between text-base font-extrabold pt-2 border-t border-neutral-800">
-              <span>{pick('الإجمالي المطلوب:', 'TOTAL:')}</span>
-              <span className="font-mono">{Number(order.totalAmount)} EGP</span>
+              <span>الإجمالي المطلوب:</span>
+              <span className="font-mono">{Number(order.totalAmount)} ج.م</span>
             </div>
           </div>
 

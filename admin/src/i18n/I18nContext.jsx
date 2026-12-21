@@ -1,45 +1,39 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 import { ar } from './ar';
-import { en } from './en';
 
 const I18nContext = createContext(null);
 
-const DICTIONARIES = { ar, en };
+function resolvePath(obj, path) {
+  return path.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : undefined), obj);
+}
 
 export function I18nProvider({ children }) {
-  const [lang, setLang] = useState(() => {
-    const saved = localStorage.getItem('fs_lang');
-    return saved === 'en' || saved === 'ar' ? saved : 'ar';
-  });
-
   useEffect(() => {
-    localStorage.setItem('fs_lang', lang);
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  }, [lang]);
+    document.documentElement.lang = 'ar';
+    document.documentElement.dir = 'rtl';
+  }, []);
 
-  const value = useMemo(() => {
-    const dict = DICTIONARIES[lang] || ar;
-    const t = (key, fallback = key) => {
-      const parts = key.split('.');
-      let cur = dict;
-      for (const p of parts) {
-        if (cur && typeof cur === 'object' && p in cur) {
-          cur = cur[p];
-        } else {
-          return fallback;
-        }
-      }
-      return cur;
-    };
+  const t = (key) => {
+    const val = resolvePath(ar, key);
+    return val !== undefined ? val : key;
+  };
 
-    const pick = (arVal, enVal) => (lang === 'ar' ? arVal : enVal);
-    const toggleLang = () => setLang((prev) => (prev === 'ar' ? 'en' : 'ar'));
+  const pick = (arVal, enVal) => arVal || enVal || '';
 
-    return { lang, isRTL: lang === 'ar', setLang, toggleLang, t, pick };
-  }, [lang]);
-
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+  return (
+    <I18nContext.Provider
+      value={{
+        lang: 'ar',
+        isRTL: true,
+        setLang: () => {},
+        toggleLang: () => {},
+        t,
+        pick,
+      }}
+    >
+      {children}
+    </I18nContext.Provider>
+  );
 }
 
 export function useI18n() {

@@ -48,6 +48,40 @@ const ORDER_STATUSES = [
   'CANCELLED',
 ];
 
+const ORDER_STATUS_LABELS = {
+  ALL: 'الكل',
+  PENDING: 'قيد المراجعة',
+  CONFIRMED: 'تم التأكيد',
+  PREPARING: 'جاري التحضير',
+  OUT_FOR_DELIVERY: 'في الطريق',
+  DELIVERED: 'تم التوصيل',
+  CANCELLED: 'ملغي',
+};
+
+const SUB_STATUS_LABELS = {
+  ALL: 'الكل',
+  ACTIVE: 'نشط',
+  PENDING_VERIFICATION: 'بانتظار المراجعة',
+  EXPIRED: 'منتهي',
+  REJECTED: 'مرفوض',
+  CONFIRMED: 'مؤكد',
+  CANCELLED: 'ملغي',
+};
+
+const PAYMENT_METHOD_LABELS = {
+  INSTAPAY: 'إنستا باي',
+  CASH_ON_DELIVERY: 'دفع عند الاستلام',
+  SUBSCRIPTION_CREDITS: 'رصيد اشتراك',
+  MIXED_CREDITS_AND_CASH: 'رصيد + إضافات',
+};
+
+const INGREDIENT_LABELS = {
+  RICE: 'أرز',
+  CHICKEN: 'فراخ',
+  BEEF: 'لحم',
+  VEGETABLES: 'خضار',
+};
+
 const ORDER_STATUS_COLORS = {
   PENDING: 'bg-amber-100 text-amber-800 border-amber-200',
   CONFIRMED: 'bg-blue-100 text-blue-800 border-blue-200',
@@ -88,7 +122,7 @@ function playNewOrderChime() {
 }
 
 export default function AdminDashboardPage() {
-  const { t, pick, toggleLang } = useI18n();
+  const { t, pick } = useI18n();
   const { token, admin, loading, isAdminAuthenticated, logoutAdmin } = useAdminAuth();
 
   const [tab, setTab] = useState('overview');
@@ -216,7 +250,7 @@ export default function AdminDashboardPage() {
     return { todayOrdersCount: todayOrders.length, todayRevenue, inKitchen, topMeals };
   }, [orders]);
 
-  if (loading) return <div className="min-h-screen pt-32 text-center text-sm">Loading...</div>;
+  if (loading) return <div className="min-h-screen pt-32 text-center text-sm">جاري التحميل...</div>;
   if (!isAdminAuthenticated) return <Navigate to="/" replace />;
 
   const flash = (msg) => {
@@ -473,8 +507,8 @@ export default function AdminDashboardPage() {
             <div className="space-y-0.5">
               <div className="inline-flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#78C832] animate-pulse" />
-                <span className="text-[11px] font-extrabold text-[#78C832] uppercase tracking-widest">
-                  Fit Station Admin • {admin.role}
+                <span className="text-[11px] font-extrabold text-[#78C832]">
+                  لوحة إدارة فيت ستيشن • مدير النظام
                 </span>
               </div>
               <h1 className="font-display text-xl sm:text-2xl font-extrabold">{t('admin.title')}</h1>
@@ -490,17 +524,10 @@ export default function AdminDashboardPage() {
                   ? 'bg-[#129442]/25 border border-[#78C832]/40 text-[#78C832]'
                   : 'bg-white/10 text-neutral-400'
               }`}
-              title={pick('تنبيه صوتي للأوردرات الجديدة', 'Sound alert for new orders')}
+              title="تنبيه صوتي للأوردرات الجديدة"
             >
               {soundEnabled ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
-              <span className="hidden sm:inline">{soundEnabled ? pick('تنبيه شغال', 'Alerts ON') : pick('صامت', 'Muted')}</span>
-            </button>
-            <button
-              onClick={toggleLang}
-              className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold cursor-pointer"
-              title="Switch language"
-            >
-              <Globe className="w-4 h-4 text-[#78C832]" />
+              <span className="hidden sm:inline">{soundEnabled ? 'تنبيه شغال' : 'صامت'}</span>
             </button>
             <button
               onClick={() => loadAll()}
@@ -630,12 +657,12 @@ export default function AdminDashboardPage() {
               {/* Today's Live Operational Strip */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="bg-gradient-to-br from-[#129442] to-[#0b6a2e] text-white rounded-3xl p-5 shadow-md">
-                  <div className="text-xs font-bold text-[#d9f99d]">{pick('مبيعات اليوم (اليوم فقط)', "Today's Sales")}</div>
+                  <div className="text-xs font-bold text-[#d9f99d]">مبيعات اليوم (اليوم فقط)</div>
                   <div className="font-display text-3xl font-extrabold mt-1">
-                    {todayStats.todayRevenue.toLocaleString()} <span className="text-sm">EGP</span>
+                    {todayStats.todayRevenue.toLocaleString()} <span className="text-sm">ج.م</span>
                   </div>
                   <div className="text-xs text-white/80 mt-1">
-                    {todayStats.todayOrdersCount} {pick('طلب جديد اليوم', 'orders today')}
+                    {todayStats.todayOrdersCount} طلب جديد اليوم
                   </div>
                 </div>
                 <button
@@ -675,7 +702,7 @@ export default function AdminDashboardPage() {
               {/* All-Time KPIs */}
               <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
                 {[
-                  { label: t('admin.kpis.revenue'), val: `${overview.kpis.totalRevenue.toLocaleString()} EGP`, icon: TrendingUp, target: 'orders', dark: true },
+                  { label: t('admin.kpis.revenue'), val: `${overview.kpis.totalRevenue.toLocaleString()} ج.م`, icon: TrendingUp, target: 'orders', dark: true },
                   { label: t('admin.kpis.pendingPayments'), val: overview.kpis.pendingPayments, icon: AlertCircle, target: 'payments', highlight: overview.kpis.pendingPayments > 0 },
                   { label: t('admin.kpis.orders'), val: overview.kpis.totalOrders, icon: ShoppingBag, target: 'orders' },
                   { label: t('admin.kpis.activeSubs'), val: overview.kpis.activeSubscriptions, icon: KeyRound, target: 'subscriptions' },
@@ -712,10 +739,10 @@ export default function AdminDashboardPage() {
                 <div className="lg:col-span-7 bg-white rounded-3xl border border-neutral-200 p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="font-display font-extrabold text-base text-[#111814]">
-                      {pick('توزيع الإيرادات (طلبات فردية vs اشتراكات)', 'Revenue Breakdown')}
+                      توزيع الإيرادات (الطلبات الفردية مقابل الاشتراكات)
                     </h3>
                     <span className="text-xs font-extrabold text-[#129442]">
-                      {overview.kpis.totalRevenue.toLocaleString()} EGP
+                      {overview.kpis.totalRevenue.toLocaleString()} ج.م
                     </span>
                   </div>
                   <div className="h-3.5 rounded-full overflow-hidden flex bg-neutral-100">
@@ -725,18 +752,18 @@ export default function AdminDashboardPage() {
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div className="p-3.5 rounded-2xl bg-[#129442]/8 border border-[#129442]/15">
                       <div className="text-[#5A665F] font-semibold">
-                        {pick('إيرادات الطلبات الفردية', 'Direct Orders')} ({orderPct}%)
+                        إيرادات الطلبات الفردية ({orderPct}%)
                       </div>
                       <div className="font-display text-lg font-extrabold text-[#129442] mt-0.5">
-                        {orderRev.toLocaleString()} EGP
+                        {orderRev.toLocaleString()} ج.م
                       </div>
                     </div>
                     <div className="p-3.5 rounded-2xl bg-[#F4F6F2] border border-neutral-200">
                       <div className="text-[#5A665F] font-semibold">
-                        {pick('إيرادات باقات الاشتراك', 'Subscriptions')} ({subPct}%)
+                        إيرادات باقات الاشتراك ({subPct}%)
                       </div>
                       <div className="font-display text-lg font-extrabold text-[#111814] mt-0.5">
-                        {subRev.toLocaleString()} EGP
+                        {subRev.toLocaleString()} ج.م
                       </div>
                     </div>
                   </div>
@@ -854,7 +881,7 @@ export default function AdminDashboardPage() {
                               <Printer className="w-3.5 h-3.5" />
                             </button>
                             <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border ${ORDER_STATUS_COLORS[o.status] || 'bg-neutral-100'}`}>
-                              {o.status}
+                              {ORDER_STATUS_LABELS[o.status] || o.status}
                             </span>
                           </div>
                         </div>
@@ -906,7 +933,7 @@ export default function AdminDashboardPage() {
                         orderStatusFilter === st ? 'bg-[#129442] text-white' : 'bg-[#F7F8F5] text-[#5A665F] hover:bg-neutral-200'
                       }`}
                     >
-                      {st}
+                      {ORDER_STATUS_LABELS[st] || st}
                     </button>
                   ))}
                   <button
@@ -914,7 +941,7 @@ export default function AdminDashboardPage() {
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#111814] hover:bg-[#129442] text-white text-xs font-bold cursor-pointer ms-1"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>CSV</span>
+                    <span>تصدير إكسل</span>
                   </button>
                 </div>
               </div>
@@ -960,7 +987,7 @@ export default function AdminDashboardPage() {
                         >
                           {ORDER_STATUSES.map((st) => (
                             <option key={st} value={st}>
-                              {st}
+                              {ORDER_STATUS_LABELS[st] || st}
                             </option>
                           ))}
                         </select>
@@ -969,11 +996,11 @@ export default function AdminDashboardPage() {
 
                     <div className="text-xs text-[#5A665F] flex flex-wrap items-center gap-x-4 gap-y-1.5">
                       <span>📍 {o.deliveryAddress}</span>
-                      <span>💳 {o.paymentMethod}</span>
-                      {o.instaPayReference && <span>🧾 Ref: {o.instaPayReference}</span>}
-                      <span>🎟️ {pick('أرصدة:', 'Credits:')} {o.usedCreditsCount}</span>
+                      <span>💳 {PAYMENT_METHOD_LABELS[o.paymentMethod] || o.paymentMethod}</span>
+                      {o.instaPayReference && <span>🧾 رقم المرجع: {o.instaPayReference}</span>}
+                      <span>🎟️ أرصدة: {o.usedCreditsCount}</span>
                       <span>
-                        💰 {pick('الإجمالي:', 'Cash:')} <strong className="text-[#111814]">{Number(o.totalAmount)} EGP</strong>
+                        💰 الإجمالي: <strong className="text-[#111814]">{Number(o.totalAmount)} ج.م</strong>
                       </span>
                       <span className="text-[11px] text-neutral-400">{new Date(o.createdAt).toLocaleString()}</span>
                       {o.instaPayProofPath && (
@@ -1021,7 +1048,7 @@ export default function AdminDashboardPage() {
                             <span>{it.quantity}× {pick(it.productNameAr, it.productNameEn)}</span>
                             {it.customizations?.length > 0 && (
                               <span className="text-[#129442] ms-1.5">
-                                ({it.customizations.map((c) => `${c.ingredient}:${c.selectedGrams}g`).join(', ')})
+                                ({it.customizations.map((c) => `${INGREDIENT_LABELS[c.ingredient] || c.ingredient}: ${c.selectedGrams} جم`).join('، ')})
                               </span>
                             )}
                           </div>
@@ -1061,7 +1088,7 @@ export default function AdminDashboardPage() {
                     <span className={`px-3 py-1 rounded-full text-xs font-extrabold ${
                       p.status === 'CONFIRMED' ? 'bg-emerald-100 text-emerald-800' : p.status === 'REJECTED' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'
                     }`}>
-                      {p.status}
+                      {SUB_STATUS_LABELS[p.status] || p.status}
                     </span>
                     <a
                       href={toWhatsAppUrl(p.customerPhone)}
@@ -1126,7 +1153,7 @@ export default function AdminDashboardPage() {
                         className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-[#129442] text-xs font-bold transition-colors cursor-pointer"
                       >
                         <span>{pick(cp.nameAr, cp.nameEn)}</span>
-                        <span className="text-[#78C832] font-extrabold">{Number(cp.pricePer100g)} EGP</span>
+                        <span className="text-[#78C832] font-extrabold">{Number(cp.pricePer100g)} ج.م</span>
                         <Pencil className="w-3 h-3 opacity-70" />
                       </button>
                     ))}
@@ -1197,10 +1224,10 @@ export default function AdminDashboardPage() {
                           {p.isFeatured && <span className="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold">★</span>}
                         </div>
                         <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                          <span className="text-[#129442] font-extrabold">{Number(p.price)} EGP</span>
+                          <span className="text-[#129442] font-extrabold">{Number(p.price)} ج.م</span>
                           {p.nutrition && (
                             <span className="text-[#5A665F] font-semibold">
-                              • {Number(p.nutrition.proteinGrams)}g {pick('بروتين', 'P')} • {p.nutrition.calories} {pick('سعرات', 'Kcal')}
+                              • {Number(p.nutrition.proteinGrams)} جم بروتين • {p.nutrition.calories} سعرات
                             </span>
                           )}
                         </div>
@@ -1221,7 +1248,7 @@ export default function AdminDashboardPage() {
                           p.isAvailable ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-200 text-neutral-600'
                         }`}
                       >
-                        {p.isAvailable ? 'ON' : 'OFF'}
+                        {p.isAvailable ? 'متاح' : 'مخفي'}
                       </button>
                       <button onClick={() => handleDeleteProduct(p.id)} className="p-2 rounded-xl text-red-600 hover:bg-red-50 cursor-pointer">
                         <Trash2 className="w-4 h-4" />
@@ -1285,8 +1312,8 @@ export default function AdminDashboardPage() {
                         <div className="text-xs text-[#5A665F]">{pick(pl.subtitleAr, pl.subtitleEn)}</div>
                       </div>
                       <div className="text-end shrink-0">
-                        <div className="font-display text-xl font-extrabold text-[#129442]">{Number(pl.totalPrice)} <span className="text-xs">EGP</span></div>
-                        <div className="text-[11px] text-[#5A665F] font-semibold">{pl.mealCredits} {pick('وجبة', 'meals')} • {Number(pl.pricePerMeal)}/{pick('وجبة', 'meal')}</div>
+                        <div className="font-display text-xl font-extrabold text-[#129442]">{Number(pl.totalPrice)} <span className="text-xs">ج.م</span></div>
+                        <div className="text-[11px] text-[#5A665F] font-semibold">{pl.mealCredits} وجبة • {Number(pl.pricePerMeal)} ج.م/وجبة</div>
                       </div>
                     </div>
                     <div className="flex items-center justify-end gap-2 pt-3 border-t border-neutral-100">
@@ -1303,7 +1330,7 @@ export default function AdminDashboardPage() {
                           pl.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-neutral-200 text-neutral-600'
                         }`}
                       >
-                        {pl.isActive ? 'ON' : 'OFF'}
+                        {pl.isActive ? 'مفعلة' : 'موقوفة'}
                       </button>
                       <button onClick={() => handleDeletePlan(pl.id)} className="p-2 rounded-xl text-red-600 hover:bg-red-50 cursor-pointer">
                         <Trash2 className="w-4 h-4" />
@@ -1351,7 +1378,7 @@ export default function AdminDashboardPage() {
                         subStatusFilter === st ? 'bg-[#129442] text-white' : 'bg-[#F7F8F5] text-[#5A665F] hover:bg-neutral-200'
                       }`}
                     >
-                      {st === 'ALL' ? pick('الكل', 'ALL') : st}
+                      {SUB_STATUS_LABELS[st] || st}
                     </button>
                   ))}
                 </div>
@@ -1372,7 +1399,7 @@ export default function AdminDashboardPage() {
                         <span className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 ${
                           sub.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : sub.status === 'PENDING_VERIFICATION' ? 'bg-amber-100 text-amber-800' : 'bg-neutral-200 text-neutral-700'
                         }`}>
-                          {sub.status}
+                          {SUB_STATUS_LABELS[sub.status] || sub.status}
                         </span>
                       </div>
                       <div className="space-y-1.5">
@@ -1485,12 +1512,12 @@ export default function AdminDashboardPage() {
             <table className="w-full text-xs text-start">
               <thead className="bg-[#F7F8F5] text-[#5A665F]">
                 <tr>
-                  <th className="p-3.5 text-start">Timestamp</th>
-                  <th className="p-3.5 text-start">Admin</th>
-                  <th className="p-3.5 text-start">Action</th>
-                  <th className="p-3.5 text-start">Customer</th>
-                  <th className="p-3.5 text-start">Balance</th>
-                  <th className="p-3.5 text-start">Reason</th>
+                  <th className="p-3.5 text-start">التاريخ والوقت</th>
+                  <th className="p-3.5 text-start">المسؤول</th>
+                  <th className="p-3.5 text-start">الإجراء</th>
+                  <th className="p-3.5 text-start">العميل</th>
+                  <th className="p-3.5 text-start">الرصيد</th>
+                  <th className="p-3.5 text-start">السبب</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
@@ -1555,7 +1582,7 @@ export default function AdminDashboardPage() {
               </button>
             </div>
             <div className="text-xs text-[#5A665F]">
-              {creditModalSub.user?.fullName} — Current credits: <strong>{creditModalSub.remainingCredits}</strong>
+              {creditModalSub.user?.fullName} — الرصيد الحالي: <strong>{creditModalSub.remainingCredits}</strong>
             </div>
             <div>
               <label className="block text-xs font-bold mb-1">{pick('مقدار التعديل (+ للإضافة أو - للخصم)', 'Adjustment (+ to add, - to deduct)')}</label>

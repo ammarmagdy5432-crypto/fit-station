@@ -38,7 +38,7 @@ export default function AdminLoginPage() {
             <Shield className="w-6 h-6" />
           </div>
           <h1 className="font-display text-2xl font-extrabold">{t('admin.loginTitle')}</h1>
-          <p className="text-xs text-neutral-400">Fit Station Separate Admin Console</p>
+          <p className="text-xs text-neutral-400">لوحة إدارة فيت ستيشن المستقلة</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
