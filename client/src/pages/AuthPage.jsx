@@ -93,6 +93,9 @@ export default function AuthPage() {
       window.google.accounts.id.initialize({
         client_id: googleClientId,
         callback: handleGoogleCredential,
+        ux_mode: 'popup',
+        use_fedcm_for_button: true,
+        itp_support: true,
       });
       googleBtnRef.current.innerHTML = '';
       const btnWidth = Math.min(340, Math.max(240, googleBtnRef.current.offsetWidth || 300));
