@@ -44,8 +44,11 @@ export default function AuthPage() {
   const [emailExistsPrompt, setEmailExistsPrompt] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Optional Google Sign-In state
-  const [googleClientId, setGoogleClientId] = useState(import.meta.env.VITE_GOOGLE_CLIENT_ID || '');
+  // Optional Google Sign-In state (public OAuth Client ID loads instantly)
+  const [googleClientId, setGoogleClientId] = useState(
+    import.meta.env.VITE_GOOGLE_CLIENT_ID ||
+      '24465131634-qkrnl1bk5r4pb00dd83eb2vcbi7iibru.apps.googleusercontent.com'
+  );
   const [googleReady, setGoogleReady] = useState(false);
   const googleBtnRef = useRef(null);
 
@@ -92,13 +95,14 @@ export default function AuthPage() {
         callback: handleGoogleCredential,
       });
       googleBtnRef.current.innerHTML = '';
+      const btnWidth = Math.min(340, Math.max(240, googleBtnRef.current.offsetWidth || 300));
       window.google.accounts.id.renderButton(googleBtnRef.current, {
         type: 'standard',
         theme: 'outline',
         size: 'large',
         shape: 'pill',
         text: 'continue_with',
-        width: 360,
+        width: btnWidth,
         locale: lang === 'ar' ? 'ar' : 'en',
       });
       setGoogleReady(true);

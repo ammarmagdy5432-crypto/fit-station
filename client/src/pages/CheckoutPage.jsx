@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, CheckCircle2, Copy, CreditCard, MessageCircle, ShoppingBag, Upload } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
@@ -30,26 +30,78 @@ function compressImageToDataUrl(file, maxDim = 900, quality = 0.75) {
   });
 }
 
+const CHECKOUT_DRAFT_KEY = 'fs_checkout_draft_v1';
+
+function readCheckoutDraft() {
+  try {
+    const raw = localStorage.getItem(CHECKOUT_DRAFT_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
 export default function CheckoutPage() {
   const { t, pick } = useI18n();
   const { items, totalMeals, mealSubtotal, customizationTotal, totalAmount, clearCart } = useCart();
   const { user, token, activeSubscription, refreshCustomer } = useAuth();
 
-  const [customerName, setCustomerName] = useState(user?.fullName || '');
-  const [customerPhone, setCustomerPhone] = useState(
-    user?.phone && !String(user.phone).startsWith('gmail-') ? user.phone : ''
+  const initialDraft = readCheckoutDraft();
+  const userRealPhone =
+    user?.phone && !String(user.phone).startsWith('gmail-') ? user.phone : '';
+  const userDefaultAddress = user?.addresses?.[0]
+    ? [user.addresses[0].street, user.addresses[0].area, user.addresses[0].city]
+        .filter(Boolean)
+        .join(', ')
+    : '';
+
+  const [customerName, setCustomerName] = useState(initialDraft.customerName || user?.fullName || '');
+  const [customerPhone, setCustomerPhone] = useState(initialDraft.customerPhone || userRealPhone || '');
+  const [deliveryAddress, setDeliveryAddress] = useState(
+    initialDraft.deliveryAddress || userDefaultAddress || ''
   );
-  const [deliveryAddress, setDeliveryAddress] = useState('');
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState(initialDraft.notes || '');
   const [useCredits, setUseCredits] = useState(
     Boolean(activeSubscription && activeSubscription.remainingCredits >= totalMeals && totalMeals > 0)
   );
 
   // InstaPay Payment Protocol state (same as Subscriptions!)
-  const [instaPayReference, setInstaPayReference] = useState('');
+  const [instaPayReference, setInstaPayReference] = useState(initialDraft.instaPayReference || '');
   const [proofFile, setProofFile] = useState(null);
   const [proofPreview, setProofPreview] = useState('');
   const [copied, setCopied] = useState(false);
+
+  // Auto-fill any empty fields from signed-in user profile once loaded (without overwriting user edits)
+  useEffect(() => {
+    if (!user) return;
+    const realPhone = user.phone && !String(user.phone).startsWith('gmail-') ? user.phone : '';
+    const savedAddr = user.addresses?.[0]
+      ? [user.addresses[0].street, user.addresses[0].area, user.addresses[0].city]
+          .filter(Boolean)
+          .join(', ')
+      : '';
+    if (user.fullName) setCustomerName((prev) => prev || user.fullName);
+    if (realPhone) setCustomerPhone((prev) => prev || realPhone);
+    if (savedAddr) setDeliveryAddress((prev) => prev || savedAddr);
+  }, [user]);
+
+  // Persist typed checkout details so leaving & returning never loses data
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        CHECKOUT_DRAFT_KEY,
+        JSON.stringify({
+          customerName,
+          customerPhone,
+          deliveryAddress,
+          notes,
+          instaPayReference,
+        })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [customerName, customerPhone, deliveryAddress, notes, instaPayReference]);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -127,6 +179,9 @@ export default function CheckoutPage() {
       const res = await api.createOrder(payload, token || undefined);
       setConfirmedOrder(res.order);
       clearCart();
+      // Clear per-order notes & ref while keeping name/phone/address saved for next order
+      setNotes('');
+      setInstaPayReference('');
       if (token) refreshCustomer();
     } catch (err) {
       setError(err.message);
