@@ -8,7 +8,7 @@ export const env = {
   customerJwtSecret: process.env.CUSTOMER_JWT_SECRET || 'dev-only-customer-secret-change-in-production',
   adminJwtSecret: process.env.ADMIN_JWT_SECRET || 'dev-only-admin-secret-change-in-production',
   googleClientId: process.env.GOOGLE_CLIENT_ID || '',
-  instaPayNumber: process.env.INSTAPAY_NUMBER || '01147179049',
+  instaPayNumber: process.env.INSTAPAY_NUMBER || '01020865939',
   whatsappNumber: process.env.WHATSAPP_NUMBER || '201147179049',
   storageProvider: process.env.STORAGE_PROVIDER || 'local',
   cloudinary: {

@@ -3,7 +3,9 @@ const API_BASE =
   rawApiBase === '/api' || rawApiBase.endsWith('/api') ? rawApiBase : `${rawApiBase}/api`;
 
 export const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '201147179049';
-export const INSTAPAY_NUMBER = import.meta.env.VITE_INSTAPAY_NUMBER || '01147179049';
+export const INSTAPAY_NUMBER = import.meta.env.VITE_INSTAPAY_NUMBER || '01020865939';
+export const INSTAPAY_NAME =
+  import.meta.env.VITE_INSTAPAY_NAME || 'MAHMOUD H****** M****** S****';
 export const INSTAGRAM_URL =
   import.meta.env.VITE_INSTAGRAM_URL || 'https://www.instagram.com/fit_station_healthy_meal/?hl=en';
 

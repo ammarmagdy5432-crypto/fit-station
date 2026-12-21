@@ -4,7 +4,7 @@ import { Check, CheckCircle2, Copy, CreditCard, MessageCircle, ShoppingBag, Uplo
 import { useI18n } from '../i18n/I18nContext';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { api, INSTAPAY_NUMBER, WHATSAPP_NUMBER } from '../lib/api';
+import { api, INSTAPAY_NAME, INSTAPAY_NUMBER, WHATSAPP_NUMBER } from '../lib/api';
 
 function compressImageToDataUrl(file, maxDim = 900, quality = 0.75) {
   return new Promise((resolve, reject) => {
@@ -317,18 +317,28 @@ export default function CheckoutPage() {
                 )}
               </p>
 
-              <div className="flex items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-neutral-200">
-                <span dir="ltr" className="font-mono text-xl font-extrabold text-[#111814]">
-                  {INSTAPAY_NUMBER}
-                </span>
-                <button
-                  type="button"
-                  onClick={copyInstaPay}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#129442]/10 text-[#129442] text-xs font-bold cursor-pointer"
-                >
-                  {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copied ? t('instapay.copied') : t('instapay.copyNumber')}</span>
-                </button>
+              <div className="bg-white p-3.5 rounded-xl border border-neutral-200 space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <span dir="ltr" className="font-mono text-xl font-extrabold text-[#111814]">
+                    {INSTAPAY_NUMBER}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={copyInstaPay}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#129442]/10 text-[#129442] text-xs font-bold cursor-pointer"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copied ? t('instapay.copied') : t('instapay.copyNumber')}</span>
+                  </button>
+                </div>
+                <div className="pt-2 border-t border-neutral-100 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[#5A665F] font-semibold">
+                    {pick('اسم الحساب:', 'Account Name:')}
+                  </span>
+                  <span dir="ltr" className="font-mono font-extrabold text-[#111814] tracking-wide">
+                    {INSTAPAY_NAME}
+                  </span>
+                </div>
               </div>
 
               <div>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, Check, CheckCircle2, Copy, Upload, X } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import { useAuth } from '../context/AuthContext';
-import { api, INSTAPAY_NUMBER } from '../lib/api';
+import { api, INSTAPAY_NAME, INSTAPAY_NUMBER } from '../lib/api';
 
 export default function InstaPayModal({ plan, onClose }) {
   const { t, pick } = useI18n();
@@ -103,18 +103,28 @@ export default function InstaPayModal({ plan, onClose }) {
               {/* Transfer Box */}
               <div className="p-4 rounded-2xl bg-[#F7F8F5] border border-neutral-200 space-y-3">
                 <p className="text-xs font-semibold text-[#5A665F]">{t('instapay.step1')}</p>
-                <div className="flex items-center justify-between gap-3 bg-white p-3 rounded-xl border border-neutral-200">
-                  <span dir="ltr" className="font-mono text-xl font-extrabold text-[#111814]">
-                    {INSTAPAY_NUMBER}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={copyPhone}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#129442]/10 text-[#129442] text-xs font-bold cursor-pointer"
-                  >
-                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copied ? t('instapay.copied') : t('instapay.copyNumber')}</span>
-                  </button>
+                <div className="bg-white p-3.5 rounded-xl border border-neutral-200 space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <span dir="ltr" className="font-mono text-xl font-extrabold text-[#111814]">
+                      {INSTAPAY_NUMBER}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={copyPhone}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#129442]/10 text-[#129442] text-xs font-bold cursor-pointer"
+                    >
+                      {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copied ? t('instapay.copied') : t('instapay.copyNumber')}</span>
+                    </button>
+                  </div>
+                  <div className="pt-2 border-t border-neutral-100 flex items-center justify-between gap-2 text-xs">
+                    <span className="text-[#5A665F] font-semibold">
+                      {pick('اسم الحساب:', 'Account Name:')}
+                    </span>
+                    <span dir="ltr" className="font-mono font-extrabold text-[#111814] tracking-wide">
+                      {INSTAPAY_NAME}
+                    </span>
+                  </div>
                 </div>
                 <div className="flex items-center justify-between text-xs pt-1">
                   <span className="text-[#5A665F]">{t('instapay.exactAmount')}:</span>
