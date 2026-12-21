@@ -189,7 +189,7 @@ export default function LegalPage({ type = 'privacy' }) {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#20bd5b] text-white text-xs font-bold"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>WhatsApp ({INSTAPAY_NUMBER})</span>
+              <span>WhatsApp (01147179049)</span>
             </a>
           </div>
         </div>

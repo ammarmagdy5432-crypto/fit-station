@@ -67,8 +67,13 @@ export default function Footer() {
           <h4 className="font-bold text-white text-sm uppercase tracking-wider">{t('footer.contactTitle')}</h4>
           <div className="space-y-2 text-sm">
             <div className="flex items-center gap-2 text-white font-semibold">
+              <MessageCircle className="w-4 h-4 text-[#78C832]" />
+              <span>{pick('واتساب:', 'WhatsApp:')}</span>
+              <span dir="ltr" className="text-[#78C832] font-mono">01147179049</span>
+            </div>
+            <div className="flex items-center gap-2 text-white font-semibold">
               <Phone className="w-4 h-4 text-[#78C832]" />
-              <span>{t('footer.instapayLabel')}</span>
+              <span>{pick('إنستا باي:', 'InstaPay:')}</span>
               <span dir="ltr" className="text-[#78C832] font-mono">{INSTAPAY_NUMBER}</span>
             </div>
           </div>
