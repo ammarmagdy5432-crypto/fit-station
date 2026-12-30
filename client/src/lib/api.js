@@ -22,7 +22,7 @@ async function request(path, { method = 'GET', body, token, isFormData = false }
       body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch {
-    const err = new Error('تعذر الاتصال بالسيرفر، تأكد إن السيرفر شغال وحاول تاني.');
+    const err = new Error('تعذر الاتصال بالخادم، يُرجى التأكد من تشغيله والمحاولة مرة أخرى.');
     err.status = 0;
     throw err;
   }

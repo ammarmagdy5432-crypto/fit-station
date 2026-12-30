@@ -186,7 +186,7 @@ router.post('/payments/:id/confirm', async (req, res, next) => {
           userId: payment.userId,
           titleAr: 'تم تفعيل اشتراكك بنجاح!',
           titleEn: 'Your Subscription Is Now Active!',
-          messageAr: `تم تأكيد دفعتك وإضافة ${grantedCredits} رصيد وجبة لحسابك. صالحة لمدة ${durationDays} يوم حتى ${expiresAt.toLocaleDateString('ar-EG')}.`,
+          messageAr: `تم تأكيد دفعتك وإضافة ${grantedCredits} رصيداً للوجبات إلى حسابك، صالح لمدة ${durationDays} ${durationDays >= 11 ? 'يوماً' : 'أيام'} حتى ${expiresAt.toLocaleDateString('ar-EG')}.`,
           messageEn: `Payment verified! ${grantedCredits} meal credits have been added to your account, valid for ${durationDays} days until ${expiresAt.toLocaleDateString('en-GB')}.`,
           type: 'SUBSCRIPTION_ACTIVATED',
         },

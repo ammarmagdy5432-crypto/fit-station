@@ -71,9 +71,10 @@ const PAYMENT_METHOD_LABELS = {
 
 const INGREDIENT_LABELS = {
   RICE: 'أرز',
-  CHICKEN: 'فراخ',
+  CHICKEN: 'دجاج',
   BEEF: 'لحم',
   VEGETABLES: 'خضار',
+  FRIES: 'بطاطس',
 };
 
 const ORDER_STATUS_COLORS = {
@@ -512,7 +513,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="text-[10px] text-[#78C832] flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#78C832] animate-pulse" />
-                <span>متصل لايف</span>
+                <span>متصل مباشرة</span>
               </div>
             </div>
           </div>
@@ -533,7 +534,7 @@ export default function AdminDashboardPage() {
               title="تشغيل أو كتم صوت تنبيه الطلبات الجديدة"
             >
               {soundEnabled ? <Bell className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
-              <span className="hidden sm:inline">{soundEnabled ? 'صوت التنبيه شغال' : 'صامت'}</span>
+              <span className="hidden sm:inline">{soundEnabled ? 'صوت التنبيه مُفعّل' : 'صامت'}</span>
             </button>
 
             {soundEnabled && (
@@ -613,7 +614,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="text-xs sm:text-sm">
                 <div className="font-extrabold text-amber-300">
-                  أوردر جديد وصل الآن! ({newOrderBanner.orderNumber})
+                  طلب جديد وصل الآن! ({newOrderBanner.orderNumber})
                 </div>
                 <div className="text-neutral-200">
                   {newOrderBanner.customerName} • {Number(newOrderBanner.totalAmount)} ج.م
@@ -629,7 +630,7 @@ export default function AdminDashboardPage() {
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#129442] hover:bg-[#15a84b] text-white text-xs font-extrabold cursor-pointer"
               >
                 <Printer className="w-4 h-4" />
-                <span>طباعة الريسيت</span>
+                <span>طباعة الإيصال</span>
               </button>
               <button
                 onClick={() => {
@@ -790,7 +791,7 @@ export default function AdminDashboardPage() {
                             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#111814] hover:bg-[#129442] text-white text-xs font-extrabold cursor-pointer transition-colors"
                           >
                             <Printer className="w-3.5 h-3.5 text-[#78C832]" />
-                            <span>طباعة الريسيت</span>
+                            <span>طباعة الإيصال</span>
                           </button>
 
                           <select
@@ -1082,7 +1083,9 @@ export default function AdminDashboardPage() {
                               </span>
                               {daysLeft !== null && (
                                 <span className={`text-[11px] font-bold ${daysLeft <= 5 ? 'text-red-600' : 'text-[#5A665F]'}`}>
-                                  {daysLeft > 0 ? `متبقي ${daysLeft} يوم` : 'منتهي'}
+                                  {daysLeft > 0
+                                    ? `متبقي ${daysLeft} ${daysLeft >= 11 ? 'يوماً' : daysLeft >= 3 ? 'أيام' : 'يوم'}`
+                                    : 'منتهي'}
                                 </span>
                               )}
                             </div>
@@ -1373,7 +1376,7 @@ export default function AdminDashboardPage() {
                     <div className="space-y-2">
                       <div className="font-display font-extrabold text-sm">تصدير تقارير الحسابات</div>
                       <p className="text-xs text-[#5A665F]">
-                        نزّل شيت Excel (CSV) بكل الطلبات وتفاصيل الوجبات والأسعار والعملاء بضغطة واحدة.
+                        حمّل ملف Excel (CSV) بكل الطلبات وتفاصيل الوجبات والأسعار والعملاء بضغطة واحدة.
                       </p>
                     </div>
                     <button

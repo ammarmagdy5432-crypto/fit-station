@@ -2,40 +2,24 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Flame, Info, Minus, Plus, ShoppingBag, X } from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 import { useCart } from '../context/CartContext';
-
-const DEFAULT_PRICING = {
-  RICE: 30,
-  CHICKEN: 60,
-  BEEF: 80,
-  VEGETABLES: 25,
-};
-
-const PORTION_KEYS = [
-  { key: 'RICE', field: 'riceGrams' },
-  { key: 'CHICKEN', field: 'chickenGrams' },
-  { key: 'BEEF', field: 'beefGrams' },
-  { key: 'VEGETABLES', field: 'vegetablesGrams' },
-];
-
-const FRIES_OPTIONS = [
-  { id: 'NONE', labelAr: 'بدون بطاطس', labelEn: 'No Fries', price: 0 },
-  { id: 'SMALL', labelAr: 'صغير', labelEn: 'Small', price: 35 },
-  { id: 'LARGE', labelAr: 'كبير', labelEn: 'Large', price: 55 },
-];
+import FriesAddonBox from './FriesAddonBox';
+import {
+  buildPricingMaps,
+  computeMealCustomizationState,
+  getInitialSelectedGrams,
+  MAX_CUSTOM_GRAMS,
+  MIN_FRIES_GRAMS,
+  STANDARD_FRIES_GRAMS,
+} from '../lib/customizer';
 
 export default function MealDetailModal({ product, pricingList = [], onClose }) {
   const { t, pick } = useI18n();
   const { addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [friesSize, setFriesSize] = useState('NONE');
+  const [friesAddonGrams, setFriesAddonGrams] = useState(STANDARD_FRIES_GRAMS);
 
-  const pricingMap = useMemo(() => {
-    const map = { ...DEFAULT_PRICING };
-    for (const p of pricingList) {
-      map[p.ingredient] = Number(p.pricePer100g);
-    }
-    return map;
-  }, [pricingList]);
+  const { pricingMap, stepMap } = useMemo(() => buildPricingMaps(pricingList), [pricingList]);
 
   const standardPortion = product?.standardPortion || {};
 
@@ -49,59 +33,46 @@ export default function MealDetailModal({ product, pricingList = [], onClose }) 
     if (!product) return;
     setQuantity(1);
     setFriesSize('NONE');
-    const initial = {};
-    for (const item of PORTION_KEYS) {
-      if (item.key === 'RICE' && isPastaMeal) {
-        initial[item.key] = Number(product.standardPortion?.pastaGrams || 200);
-      } else {
-        initial[item.key] = Number(product.standardPortion?.[item.field] || 0);
-      }
-    }
-    setSelectedGrams(initial);
+    setFriesAddonGrams(STANDARD_FRIES_GRAMS);
+    setSelectedGrams(getInitialSelectedGrams(product, isPastaMeal));
   }, [product, isPastaMeal]);
 
   if (!product) return null;
 
   const adjustIngredient = (key, delta) => {
+    const min = key === 'FRIES' ? MIN_FRIES_GRAMS : 0;
     setSelectedGrams((prev) => {
-      const current = Number(prev[key] ?? 0);
-      const next = Math.max(0, Math.min(1000, current + delta));
+      const current = Number(prev[key] ?? min);
+      const next = Math.max(min, Math.min(MAX_CUSTOM_GRAMS, current + delta));
       return { ...prev, [key]: next };
     });
   };
 
-  const visiblePortionKeys = PORTION_KEYS.filter(({ key }) => {
-    const catSlug = product.category?.slug;
-    const isChickenMeal =
-      catSlug === 'chicken' ||
-      (Number(standardPortion.chickenGrams || 0) > 0 && Number(standardPortion.beefGrams || 0) === 0);
-    const isBeefMeal =
-      catSlug === 'beef' ||
-      (Number(standardPortion.beefGrams || 0) > 0 && Number(standardPortion.chickenGrams || 0) === 0);
+  const adjustFriesAddon = (delta) => {
+    setFriesAddonGrams((prev) =>
+      Math.max(MIN_FRIES_GRAMS, Math.min(MAX_CUSTOM_GRAMS, Number(prev || STANDARD_FRIES_GRAMS) + delta))
+    );
+  };
 
-    if (isChickenMeal && key === 'BEEF') return false;
-    if (isBeefMeal && key === 'CHICKEN') return false;
-    return true;
-  });
+  const handleSelectFriesSize = (nextSize) => {
+    setFriesSize(nextSize);
+    if (nextSize === 'NONE') {
+      setFriesAddonGrams(STANDARD_FRIES_GRAMS);
+    }
+  };
 
-  const rows = visiblePortionKeys.map(({ key, field }) => {
-    const standard =
-      key === 'RICE' && isPastaMeal
-        ? Number(standardPortion.pastaGrams || 200)
-        : Number(standardPortion[field] || 0);
-    const selected = Number(selectedGrams[key] ?? standard);
-    const extraGrams = Math.max(0, selected - standard);
-    const rate = pricingMap[key] || 0;
-    const extraPrice = Number(((extraGrams / 100) * rate).toFixed(2));
-    const label =
-      key === 'RICE' && isPastaMeal
-        ? pick('المكرونة', 'Pasta')
-        : t(`customizer.ingredients.${key}`);
-    return { key, label, standard, selected, extraGrams, rate, extraPrice };
-  });
+  const { isFriesProduct, isCustomizingDisabled, rows, friesAddon, extrasPerUnit } =
+    computeMealCustomizationState({
+      product,
+      pricingMap,
+      stepMap,
+      selectedGrams,
+      friesSize,
+      friesAddonGrams,
+      t,
+      pick,
+    });
 
-  const friesExtra = FRIES_OPTIONS.find((f) => f.id === friesSize)?.price || 0;
-  const extrasPerUnit = rows.reduce((sum, r) => sum + r.extraPrice, 0) + friesExtra;
   const basePrice = Number(product.price);
   const finalUnitPrice = Number((basePrice + extrasPerUnit).toFixed(2));
   const totalForQty = Number((finalUnitPrice * quantity).toFixed(2));
@@ -116,7 +87,10 @@ export default function MealDetailModal({ product, pricingList = [], onClose }) 
         extraGrams: r.extraGrams,
         extraPrice: r.extraPrice,
       }));
-    addItem(product, quantity, activeCustomizations, friesSize);
+    const friesPayload = friesAddon.enabled
+      ? { grams: friesAddon.grams, price: friesAddon.totalPrice }
+      : null;
+    addItem(product, quantity, activeCustomizations, friesSize, null, null, friesPayload);
     onClose();
   };
 
@@ -165,6 +139,15 @@ export default function MealDetailModal({ product, pricingList = [], onClose }) 
 
         {/* Scrollable Customizer Body */}
         <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
+          {isCustomizingDisabled ? (
+            <div className="p-4 rounded-2xl bg-[#F7F8F5] border border-neutral-200/70 text-xs sm:text-sm text-[#5A665F] leading-relaxed">
+              {pick(
+                'يُقدّم هذا الصنف جاهزاً بالكمية القياسية المحسوبة بدقة. اختر العدد المطلوب وأضفه إلى السلة مباشرة.',
+                'This item is freshly prepared in its exact macro-counted portion. Choose your quantity and add directly to cart.'
+              )}
+            </div>
+          ) : (
+          <>
           <div>
             <h3 className="font-display font-bold text-lg text-[#111814]">{t('customizer.title')}</h3>
             <p className="text-xs text-[#5A665F] mt-1">{t('customizer.subtitle')}</p>
@@ -180,7 +163,7 @@ export default function MealDetailModal({ product, pricingList = [], onClose }) 
                   <div className="font-bold text-sm text-[#111814]">
                     {row.label}
                     <span className="ms-2 text-xs font-medium text-[#129442]">
-                      (+{row.rate} {t('brand.currency')} {t('customizer.per100g')})
+                      (+{row.stepPrice} {t('brand.currency')} {row.stepGrams === 50 ? t('customizer.per50g') : t('customizer.per100g')})
                     </span>
                   </div>
                   <div className="text-xs text-[#5A665F] mt-0.5 flex flex-wrap gap-3">
@@ -197,10 +180,10 @@ export default function MealDetailModal({ product, pricingList = [], onClose }) 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => adjustIngredient(row.key, -100)}
-                    disabled={row.selected <= 0}
+                    onClick={() => adjustIngredient(row.key, -row.stepGrams)}
+                    disabled={row.selected <= row.minGrams}
                     className="w-9 h-9 rounded-xl bg-white border border-neutral-200 hover:border-[#129442] disabled:opacity-40 flex items-center justify-center cursor-pointer"
-                    aria-label="Decrease 100g"
+                    aria-label={`Decrease ${row.stepGrams}g`}
                   >
                     <Minus className="w-4 h-4" />
                   </button>
@@ -209,9 +192,9 @@ export default function MealDetailModal({ product, pricingList = [], onClose }) 
                   </span>
                   <button
                     type="button"
-                    onClick={() => adjustIngredient(row.key, 100)}
+                    onClick={() => adjustIngredient(row.key, row.stepGrams)}
                     className="w-9 h-9 rounded-xl bg-[#111814] hover:bg-[#129442] text-white flex items-center justify-center cursor-pointer"
-                    aria-label="Increase 100g"
+                    aria-label={`Increase ${row.stepGrams}g`}
                   >
                     <Plus className="w-4 h-4" />
                   </button>
@@ -221,34 +204,24 @@ export default function MealDetailModal({ product, pricingList = [], onClose }) 
           </div>
 
           {/* Air-Fried Fries Add-On */}
-          <div className="p-3.5 rounded-2xl bg-[#F7F8F5] border border-neutral-200/70 space-y-2">
-            <div className="flex items-center justify-between text-sm font-bold text-[#111814]">
-              <span>{pick('إضافة بطاطس إير فراير', 'Add Air-Fried Fries')}</span>
-              {friesExtra > 0 && <span className="text-xs text-[#129442]">+{friesExtra} {t('brand.currency')}</span>}
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {FRIES_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setFriesSize(opt.id)}
-                  className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
-                    friesSize === opt.id
-                      ? 'bg-[#129442] text-white border-[#129442]'
-                      : 'bg-white text-[#111814] border-neutral-200 hover:border-[#129442]'
-                  }`}
-                >
-                  {pick(opt.labelAr, opt.labelEn)}
-                  {opt.price > 0 ? ` (+${opt.price})` : ''}
-                </button>
-              ))}
-            </div>
-          </div>
+          {!isFriesProduct && (
+            <FriesAddonBox
+              friesSize={friesSize}
+              onSelectSize={handleSelectFriesSize}
+              friesAddon={friesAddon}
+              onAdjustGrams={adjustFriesAddon}
+              t={t}
+              pick={pick}
+              compact
+            />
+          )}
 
           <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[#129442]/8 text-[#0B6A2E] text-xs leading-relaxed">
             <Info className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{t('customizer.creditNote')}</span>
           </div>
+          </>
+          )}
         </div>
 
         {/* Sticky Footer Price Summary */}

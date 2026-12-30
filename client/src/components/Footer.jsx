@@ -35,6 +35,9 @@ export default function Footer() {
               <Link to="/category/beef" className="hover:text-[#78C832] transition-colors">{t('nav.beef')}</Link>
               <Link to="/category/pasta" className="hover:text-[#78C832] transition-colors">{t('nav.pasta')}</Link>
               <Link to="/category/salads" className="hover:text-[#78C832] transition-colors">{t('nav.salads')}</Link>
+              <Link to="/category/tayebat" className="hover:text-[#78C832] transition-colors">{t('nav.tayebat')}</Link>
+              <Link to="/category/desserts" className="hover:text-[#78C832] transition-colors">{t('nav.desserts')}</Link>
+              <Link to="/category/ready-to-eat" className="hover:text-[#78C832] transition-colors">{t('nav.readyToEat')}</Link>
               <Link to="/subscriptions" className="hover:text-[#78C832] transition-colors">{t('nav.subscriptions')}</Link>
             </div>
           </div>

@@ -4,9 +4,10 @@ import { useI18n } from '../i18n/I18nContext';
 
 const INGREDIENT_AR = {
   RICE: 'أرز',
-  CHICKEN: 'فراخ',
+  CHICKEN: 'دجاج',
   BEEF: 'لحم',
   VEGETABLES: 'خضار',
+  FRIES: 'بطاطس',
 };
 
 const PAYMENT_METHOD_AR = {
@@ -36,7 +37,7 @@ export default function OrderReceiptModal({ order, onClose }) {
         <div className="no-print bg-[#0A0E0C] text-white px-5 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm font-extrabold">
             <Printer className="w-4 h-4 text-[#78C832]" />
-            <span>{pick('معاينة وطباعة الريسيت', 'Order Receipt Preview')}</span>
+            <span>{pick('معاينة وطباعة الإيصال', 'Order Receipt Preview')}</span>
           </div>
           <button
             type="button"
@@ -155,7 +156,7 @@ export default function OrderReceiptModal({ order, onClose }) {
           </div>
 
           <div className="text-center text-[10px] text-neutral-500 pt-2 border-t border-dashed border-neutral-300">
-            {pick('شكراً لاختيارك فيت ستيشن — بالهنا والشفا 💚', 'Thank you for choosing Fit Station 💚')}
+            {pick('شكراً لاختيارك فيت ستيشن — نتمنى لكم وجبة صحية وهنيئة 💚', 'Thank you for choosing Fit Station 💚')}
           </div>
         </div>
 
@@ -174,7 +175,7 @@ export default function OrderReceiptModal({ order, onClose }) {
             className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#129442] hover:bg-[#0e7a36] text-white text-xs font-extrabold cursor-pointer shadow-md"
           >
             <Printer className="w-4 h-4" />
-            <span>{pick('طباعة الريسيت الآن', 'Print Receipt')}</span>
+            <span>{pick('طباعة الإيصال الآن', 'Print Receipt')}</span>
           </button>
         </div>
       </div>

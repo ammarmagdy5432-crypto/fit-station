@@ -13,6 +13,14 @@ const CATEGORY_VEGGIE_VARIANT = {
   beef: 'fries-beef',
   pasta: 'pasta',
   salads: 'salads',
+  tayebat: 'chicken',
+  desserts: 'salads',
+  'ready-to-eat': 'pasta',
+  sides: 'fries-beef',
+};
+
+const SLUG_TO_NAV_KEY = {
+  'ready-to-eat': 'readyToEat',
 };
 
 export default function CategoryPage() {
@@ -66,7 +74,7 @@ export default function CategoryPage() {
               {products.length} {t('categories.mealsCount')}
             </div>
             <h1 className="font-display text-3xl sm:text-5xl font-extrabold">
-              {category ? pick(category.nameAr, category.nameEn) : t(`nav.${slug}`, slug)}
+              {category ? pick(category.nameAr, category.nameEn) : t(`nav.${SLUG_TO_NAV_KEY[slug] || slug}`, slug)}
             </h1>
             {category && (
               <p className="text-sm sm:text-base text-neutral-300 leading-relaxed">

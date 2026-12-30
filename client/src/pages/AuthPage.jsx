@@ -168,21 +168,21 @@ export default function AuthPage() {
         setEmailExistsPrompt(true);
         setError(
           pick(
-            'الإيميل ده مسجّل عندنا بالفعل! تقدر تسجل دخول بيه مباشرة أو تكمل بحساب Google.',
+            'هذا البريد الإلكتروني مسجّل لدينا بالفعل؛ يمكنك تسجيل الدخول به مباشرة أو المتابعة بحساب Google.',
             'This email is already registered! You can sign in directly or continue with Google.'
           )
         );
       } else if (err.errorCode === 'PHONE_EXISTS' || /phone number is already registered/i.test(msg)) {
         setError(
           pick(
-            'رقم الموبايل ده مسجّل بالفعل في حساب تاني — جرب تسجل دخول أو استخدم رقم تاني.',
+            'رقم الهاتف هذا مسجّل بالفعل في حساب آخر — يُرجى تسجيل الدخول أو استخدام رقم آخر.',
             'This phone number is already registered to another account.'
           )
         );
       } else if (/invalid email or password/i.test(msg)) {
         setError(
           pick(
-            'الإيميل أو كلمة المرور غير صحيحة — لو مسجّل بحساب Google اضغط على زر Google فوق.',
+            'البريد الإلكتروني أو كلمة المرور غير صحيحة — إذا كنت مسجّلاً بحساب Google، يُرجى الضغط على زر Google أعلاه.',
             'Invalid email or password. If you signed up with Google, use the Google button above.'
           )
         );
@@ -345,7 +345,7 @@ export default function AuthPage() {
                   }}
                   className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#129442] hover:bg-[#0e7a36] text-white text-[11px] font-extrabold cursor-pointer"
                 >
-                  {pick('تسجيل الدخول بهذا الإيميل الآن ←', 'Sign in with this email →')}
+                  {pick('تسجيل الدخول بهذا البريد الإلكتروني الآن ←', 'Sign in with this email →')}
                 </button>
               )}
             </div>

@@ -59,9 +59,9 @@ export default function ModelPreviewPage() {
       <div className="max-w-7xl mx-auto w-full px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3 z-10">
         <div className="flex flex-wrap items-center gap-2">
           {[
-            { id: 'both', label: 'الفرخة كاملة (النصين)' },
-            { id: 'right', label: 'النص اليمين' },
-            { id: 'left', label: 'النص الشمال' },
+            { id: 'both', label: 'الوجبة كاملة (النصفان)' },
+            { id: 'right', label: 'النصف الأيمن' },
+            { id: 'left', label: 'النصف الأيسر' },
           ].map((btn) => (
             <button
               key={btn.id}
@@ -83,7 +83,7 @@ export default function ModelPreviewPage() {
           {view === 'both' && (
             <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15">
               <Layers className="w-3.5 h-3.5 text-[#78C832]" />
-              <span>المسافة بين النصين</span>
+              <span>المسافة بين النصفين</span>
               <input
                 type="range"
                 min="0"
@@ -166,7 +166,7 @@ export default function ModelPreviewPage() {
         </Canvas>
 
         <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-black/50 backdrop-blur-md text-white text-xs font-semibold border border-white/10">
-          اسحب بالماوس أو الصباع للّف 360° • Zoom بعجلة الماوس
+          اسحب بالماوس أو بالإصبع للتدوير 360° • التكبير والتصغير بعجلة الماوس
         </div>
       </div>
     </main>

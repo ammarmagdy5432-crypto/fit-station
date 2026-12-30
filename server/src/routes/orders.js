@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { prisma } from '../lib/prisma.js';
 import { createOrderSchema } from '../lib/validation.js';
-import { calculateItemCustomizations, generateOrderNumber } from '../lib/pricing.js';
+import { calculateFriesAddon, calculateItemCustomizations, generateOrderNumber } from '../lib/pricing.js';
 import { optionalCustomer, requireCustomer } from '../middleware/auth.js';
 
 const router = Router();
@@ -77,12 +77,6 @@ router.post('/', optionalCustomer, async (req, res, next) => {
       let customizationTotal = 0;
       const preparedItems = [];
 
-const FRIES_PRICING = {
-  NONE: { price: 0, labelAr: '', labelEn: '' },
-  SMALL: { price: 35, labelAr: ' + بطاطس إير فراير (صغير)', labelEn: ' + Air-Fried Fries (Small)' },
-  LARGE: { price: 55, labelAr: ' + بطاطس إير فراير (كبير)', labelEn: ' + Air-Fried Fries (Large)' },
-};
-
       for (const reqItem of data.items) {
         const product = productMap.get(reqItem.productId);
         const unitPrice = Number(product.price);
@@ -91,7 +85,18 @@ const FRIES_PRICING = {
           reqItem.customizations,
           pricingMap
         );
-        const friesInfo = FRIES_PRICING[reqItem.friesSize || 'NONE'] || FRIES_PRICING.NONE;
+        const isStandaloneFries = Number(product.standardPortion?.friesGrams || 0) > 0;
+        const friesAddon = calculateFriesAddon(
+          isStandaloneFries ? 'NONE' : reqItem.friesSize,
+          reqItem.friesGrams,
+          pricingMap
+        );
+        const friesLabelAr = friesAddon.hasFries
+          ? ` + بطاطس إير فراير (${friesAddon.selectedGrams} جم)`
+          : '';
+        const friesLabelEn = friesAddon.hasFries
+          ? ` + Air-Fried Fries (${friesAddon.selectedGrams}g)`
+          : '';
         const hasRice = Number(product.standardPortion?.riceGrams || 0) > 0;
         const riceLabelAr = hasRice && reqItem.riceType
           ? reqItem.riceType === 'BASMATI'
@@ -103,7 +108,7 @@ const FRIES_PRICING = {
             ? ' (Basmati Rice)'
             : ' (White Rice)'
           : '';
-        const totalExtraPerUnit = Number((extraCostPerUnit + friesInfo.price).toFixed(2));
+        const totalExtraPerUnit = Number((extraCostPerUnit + friesAddon.totalPrice).toFixed(2));
 
         const paidWithCredit = Boolean(activeSub && creditsToDeduct > 0);
         const itemMealCost = paidWithCredit ? 0 : unitPrice * reqItem.quantity;
@@ -114,8 +119,8 @@ const FRIES_PRICING = {
 
         preparedItems.push({
           productId: product.id,
-          productNameAr: `${product.nameAr}${riceLabelAr}${friesInfo.labelAr}`,
-          productNameEn: `${product.nameEn}${riceLabelEn}${friesInfo.labelEn}`,
+          productNameAr: `${product.nameAr}${riceLabelAr}${friesLabelAr}`,
+          productNameEn: `${product.nameEn}${riceLabelEn}${friesLabelEn}`,
           quantity: reqItem.quantity,
           unitPrice,
           paidWithCredit,

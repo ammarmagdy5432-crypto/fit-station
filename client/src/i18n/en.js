@@ -15,6 +15,10 @@ export const en = {
     beef: 'Beef',
     pasta: 'Pasta',
     salads: 'Salads',
+    tayebat: 'Al-Tayebat',
+    desserts: 'Desserts',
+    readyToEat: 'Ready to Eat',
+    sides: 'Healthy Sides',
     subscriptions: 'Subscriptions',
     contact: 'Contact',
     dashboard: 'My Account',
@@ -25,7 +29,7 @@ export const en = {
   },
   sectionsNav: {
     exploreMenuCardTitle: 'Full Menu',
-    exploreMenuCardDesc: 'Explore all 29 macro-counted meals and customize protein, rice, and veggies to the gram.',
+    exploreMenuCardDesc: 'Explore our complete macro-counted menu and customize protein, rice, and veggies to the gram.',
     exploreOffersCardTitle: 'Offers & Subscriptions',
     exploreOffersCardDesc: 'Save more with flexible 30-day meal credit packs — order whenever you want.',
     browseByCategory: 'Browse by Category',
@@ -49,7 +53,7 @@ export const en = {
   categories: {
     eyebrow: 'Curated Categories',
     title: 'Crafted Around Your Nutrition Goals',
-    subtitle: 'Explore high-protein chicken trays, lean grilled beef, balanced pasta bowls, and crisp daily salads.',
+    subtitle: 'Explore high-protein chicken trays, lean grilled beef, balanced pasta bowls, crisp salads, Al-Tayebat specialties, healthy desserts, and Ready to Eat options.',
     all: 'All Meals',
     exploreCategory: 'Explore Category',
     mealsCount: 'Meals',
@@ -61,7 +65,7 @@ export const en = {
     items: [
       {
         title: 'Balanced Precision Portions',
-        desc: 'Every meal is weighed post-cooking (170g chicken or 130g lean beef) with clean carbs and fresh veggies.',
+        desc: 'Every meal is weighed post-cooking (190g chicken or 130–170g lean beef) with clean carbs and fresh veggies.',
       },
       {
         title: 'Full Nutritional Transparency',
@@ -69,7 +73,7 @@ export const en = {
       },
       {
         title: 'Flexible Ordering & Customization',
-        desc: 'Order as a guest with zero signup, and customize rice, chicken, beef, or veggies in 100g steps.',
+        desc: 'Order as a guest with zero signup, and customize rice, chicken, beef, or veggies in 50g steps.',
       },
       {
         title: 'Fresh Daily Ingredients',
@@ -107,6 +111,7 @@ export const en = {
     finalPrice: 'Updated Meal Price',
     quantity: 'Quantity',
     addToCart: 'Add to Cart',
+    per50g: 'per +50g',
     per100g: 'per +100g',
     creditNote: 'Using subscription credits: 1 credit covers the base meal; only extra customization charges apply.',
     ingredients: {
@@ -114,6 +119,7 @@ export const en = {
       CHICKEN: 'Chicken',
       BEEF: 'Beef',
       VEGETABLES: 'Vegetables',
+      FRIES: 'Air-Fried Fries',
     },
   },
   subscriptions: {

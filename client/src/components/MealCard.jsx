@@ -88,7 +88,7 @@ export default function MealCard({ product, glass = false, index = 0 }) {
 
           {portion && (
             <div
-              className={`text-[10.5px] font-semibold px-2.5 py-1 rounded-lg truncate ${
+              className={`text-[10.5px] font-semibold px-2.5 py-1 rounded-lg leading-snug ${
                 glass
                   ? 'text-[#78C832] bg-[#129442]/15 border border-[#78C832]/15'
                   : 'text-[#129442] bg-[#129442]/8'

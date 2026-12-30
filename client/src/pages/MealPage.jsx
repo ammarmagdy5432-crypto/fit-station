@@ -19,26 +19,15 @@ import { useCart } from '../context/CartContext';
 import MealCard from '../components/MealCard';
 import OtherSectionsStrip from '../components/OtherSectionsStrip';
 import FloatingVeggieCluster from '../components/FloatingVeggieCluster';
-
-const DEFAULT_PRICING = {
-  RICE: 30,
-  CHICKEN: 60,
-  BEEF: 80,
-  VEGETABLES: 25,
-};
-
-const PORTION_KEYS = [
-  { key: 'RICE', field: 'riceGrams' },
-  { key: 'CHICKEN', field: 'chickenGrams' },
-  { key: 'BEEF', field: 'beefGrams' },
-  { key: 'VEGETABLES', field: 'vegetablesGrams' },
-];
-
-const FRIES_OPTIONS = [
-  { id: 'NONE', labelAr: 'بدون بطاطس', labelEn: 'No Fries', price: 0 },
-  { id: 'SMALL', labelAr: 'بطاطس إير فراير (صغير)', labelEn: 'Air-Fried Fries (Small)', price: 35 },
-  { id: 'LARGE', labelAr: 'بطاطس إير فراير (كبير)', labelEn: 'Air-Fried Fries (Large)', price: 55 },
-];
+import FriesAddonBox from '../components/FriesAddonBox';
+import {
+  buildPricingMaps,
+  computeMealCustomizationState,
+  getInitialSelectedGrams,
+  MAX_CUSTOM_GRAMS,
+  MIN_FRIES_GRAMS,
+  STANDARD_FRIES_GRAMS,
+} from '../lib/customizer';
 
 const RICE_TYPES = [
   { id: 'WHITE', labelAr: 'أرز أبيض', labelEn: 'White Rice' },
@@ -55,45 +44,35 @@ export default function MealPage() {
   const [quantity, setQuantity] = useState(1);
   const [selectedGrams, setSelectedGrams] = useState({});
   const [friesSize, setFriesSize] = useState('NONE');
+  const [friesAddonGrams, setFriesAddonGrams] = useState(STANDARD_FRIES_GRAMS);
   const [riceType, setRiceType] = useState('WHITE');
   const [addedToast, setAddedToast] = useState(false);
 
   const product = useMemo(
-    () => products.find((p) => p.slug === slug || p.id === slug) || null,
+    () =>
+      products.find((p) => p.slug === slug || p.id === slug) ||
+      (slug?.startsWith('air-fried-fries')
+        ? products.find((p) => p.slug === 'air-fried-fries')
+        : null) ||
+      null,
     [products, slug]
   );
 
-  const pricingMap = useMemo(() => {
-    const map = { ...DEFAULT_PRICING };
-    for (const p of pricingList) {
-      map[p.ingredient] = Number(p.pricePer100g);
-    }
-    return map;
-  }, [pricingList]);
+  const { pricingMap, stepMap } = useMemo(() => buildPricingMaps(pricingList), [pricingList]);
 
   const isPastaMeal =
     product?.category?.slug === 'pasta' ||
     (Number(product?.standardPortion?.pastaGrams || 0) > 0 &&
       Number(product?.standardPortion?.riceGrams || 0) === 0);
 
-  const isRiceMeal = !isPastaMeal && Number(product?.standardPortion?.riceGrams || 0) > 0;
-
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     setQuantity(1);
     setFriesSize('NONE');
+    setFriesAddonGrams(STANDARD_FRIES_GRAMS);
     setRiceType('WHITE');
     setAddedToast(false);
-    if (!product) return;
-    const initial = {};
-    for (const item of PORTION_KEYS) {
-      if (item.key === 'RICE' && isPastaMeal) {
-        initial[item.key] = Number(product.standardPortion?.pastaGrams || 200);
-      } else {
-        initial[item.key] = Number(product.standardPortion?.[item.field] || 0);
-      }
-    }
-    setSelectedGrams(initial);
+    setSelectedGrams(getInitialSelectedGrams(product, isPastaMeal));
   }, [product, isPastaMeal]);
 
   // Suggested meals: same category first, then top featured from other categories
@@ -132,48 +111,46 @@ export default function MealPage() {
     );
   }
 
-  const standardPortion = product.standardPortion || {};
-
   const adjustIngredient = (key, delta) => {
+    const min = key === 'FRIES' ? MIN_FRIES_GRAMS : 0;
     setSelectedGrams((prev) => {
-      const current = Number(prev[key] ?? 0);
-      const next = Math.max(0, Math.min(1000, current + delta));
+      const current = Number(prev[key] ?? min);
+      const next = Math.max(min, Math.min(MAX_CUSTOM_GRAMS, current + delta));
       return { ...prev, [key]: next };
     });
   };
 
-  const visiblePortionKeys = PORTION_KEYS.filter(({ key }) => {
-    const catSlug = product.category?.slug;
-    const isChickenMeal =
-      catSlug === 'chicken' ||
-      (Number(standardPortion.chickenGrams || 0) > 0 && Number(standardPortion.beefGrams || 0) === 0);
-    const isBeefMeal =
-      catSlug === 'beef' ||
-      (Number(standardPortion.beefGrams || 0) > 0 && Number(standardPortion.chickenGrams || 0) === 0);
+  const adjustFriesAddon = (delta) => {
+    setFriesAddonGrams((prev) =>
+      Math.max(MIN_FRIES_GRAMS, Math.min(MAX_CUSTOM_GRAMS, Number(prev || STANDARD_FRIES_GRAMS) + delta))
+    );
+  };
 
-    if (isChickenMeal && key === 'BEEF') return false;
-    if (isBeefMeal && key === 'CHICKEN') return false;
-    return true;
+  const handleSelectFriesSize = (nextSize) => {
+    setFriesSize(nextSize);
+    if (nextSize === 'NONE') {
+      setFriesAddonGrams(STANDARD_FRIES_GRAMS);
+    }
+  };
+
+  const {
+    isRiceMeal,
+    isFriesProduct,
+    isCustomizingDisabled,
+    rows,
+    friesAddon,
+    extrasPerUnit,
+  } = computeMealCustomizationState({
+    product,
+    pricingMap,
+    stepMap,
+    selectedGrams,
+    friesSize,
+    friesAddonGrams,
+    t,
+    pick,
   });
 
-  const rows = visiblePortionKeys.map(({ key, field }) => {
-    const standard =
-      key === 'RICE' && isPastaMeal
-        ? Number(standardPortion.pastaGrams || 200)
-        : Number(standardPortion[field] || 0);
-    const selected = Number(selectedGrams[key] ?? standard);
-    const extraGrams = Math.max(0, selected - standard);
-    const rate = pricingMap[key] || 0;
-    const extraPrice = Number(((extraGrams / 100) * rate).toFixed(2));
-    const label =
-      key === 'RICE' && isPastaMeal
-        ? pick('المكرونة', 'Pasta')
-        : t(`customizer.ingredients.${key}`);
-    return { key, label, standard, selected, extraGrams, rate, extraPrice };
-  });
-
-  const friesExtra = FRIES_OPTIONS.find((f) => f.id === friesSize)?.price || 0;
-  const extrasPerUnit = rows.reduce((sum, r) => sum + r.extraPrice, 0) + friesExtra;
   const basePrice = Number(product.price);
   const finalUnitPrice = Number((basePrice + extrasPerUnit).toFixed(2));
   const totalForQty = Number((finalUnitPrice * quantity).toFixed(2));
@@ -189,14 +166,34 @@ export default function MealPage() {
         extraPrice: r.extraPrice,
       }));
 
+  const friesPayload = friesAddon.enabled
+    ? { grams: friesAddon.grams, price: friesAddon.totalPrice }
+    : null;
+
   const handleAddToCart = (e) => {
-    addItem(product, quantity, buildCustomizations(), friesSize, isRiceMeal ? riceType : null, e);
+    addItem(
+      product,
+      quantity,
+      buildCustomizations(),
+      friesSize,
+      isRiceMeal ? riceType : null,
+      e,
+      friesPayload
+    );
     setAddedToast(true);
     setTimeout(() => setAddedToast(false), 2500);
   };
 
   const handleOrderNow = (e) => {
-    addItem(product, quantity, buildCustomizations(), friesSize, isRiceMeal ? riceType : null, e);
+    addItem(
+      product,
+      quantity,
+      buildCustomizations(),
+      friesSize,
+      isRiceMeal ? riceType : null,
+      e,
+      friesPayload
+    );
     navigate('/checkout');
   };
 
@@ -263,7 +260,7 @@ export default function MealPage() {
                 <div className="text-xs font-bold text-[#5A665F] uppercase tracking-wider">
                   {pick('القيمة الغذائية للوجبة القياسية', 'Standard Nutritional Facts')}
                 </div>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <div className="bg-[#F7F8F5] rounded-2xl p-3 text-center">
                     <div className="text-[11px] text-[#5A665F]">{t('featured.calories')}</div>
                     <div className="text-base font-extrabold text-[#111814] mt-0.5">
@@ -312,42 +309,13 @@ export default function MealPage() {
               )}
             </div>
 
-            {/* Standalone Fries Size Switcher OR Interactive Grams Customizer */}
-            {product.slug?.startsWith('air-fried-fries') ? (
-              <div className="space-y-3">
-                <h2 className="font-display font-extrabold text-lg text-[#111814]">
-                  {pick('اختر حجم البطاطس', 'Choose Fries Size')}
-                </h2>
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => navigate('/meal/air-fried-fries-small')}
-                    className={`p-4 rounded-2xl border-2 text-center font-bold transition-all cursor-pointer ${
-                      product.slug === 'air-fried-fries-small'
-                        ? 'bg-[#129442] text-white border-[#129442] shadow-md'
-                        : 'bg-[#F7F8F5] text-[#111814] border-neutral-200 hover:border-[#129442]'
-                    }`}
-                  >
-                    <div className="text-base">{pick('حجم صغير (150 جم)', 'Small (150g)')}</div>
-                    <div className={`text-xs mt-1 ${product.slug === 'air-fried-fries-small' ? 'text-[#d9f99d]' : 'text-[#129442]'}`}>
-                      35 {t('brand.currency')}
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/meal/air-fried-fries-large')}
-                    className={`p-4 rounded-2xl border-2 text-center font-bold transition-all cursor-pointer ${
-                      product.slug === 'air-fried-fries-large'
-                        ? 'bg-[#129442] text-white border-[#129442] shadow-md'
-                        : 'bg-[#F7F8F5] text-[#111814] border-neutral-200 hover:border-[#129442]'
-                    }`}
-                  >
-                    <div className="text-base">{pick('حجم كبير (250 جم)', 'Large (250g)')}</div>
-                    <div className={`text-xs mt-1 ${product.slug === 'air-fried-fries-large' ? 'text-[#d9f99d]' : 'text-[#129442]'}`}>
-                      55 {t('brand.currency')}
-                    </div>
-                  </button>
-                </div>
+            {/* Interactive Grams Customizer (or fixed portion note for desserts/RTE) */}
+            {isCustomizingDisabled ? (
+              <div className="p-4 rounded-2xl bg-[#F7F8F5] border border-neutral-200/80 text-xs sm:text-sm text-[#5A665F] leading-relaxed">
+                {pick(
+                  'يُقدّم هذا الصنف جاهزاً بالكمية القياسية المحسوبة بدقة. اختر العدد المطلوب وأضفه إلى السلة مباشرة.',
+                  'This item is freshly prepared in its exact macro-counted portion. Choose your quantity and add directly to cart.'
+                )}
               </div>
             ) : (
             <div className="space-y-3">
@@ -369,7 +337,7 @@ export default function MealPage() {
                         <span className="font-bold text-sm text-[#111814]">
                           {row.label}
                           <span className="ms-2 text-xs font-semibold text-[#129442]">
-                            (+{row.rate} {t('brand.currency')} {t('customizer.per100g')})
+                            (+{row.stepPrice} {t('brand.currency')} {row.stepGrams === 50 ? t('customizer.per50g') : t('customizer.per100g')})
                           </span>
                         </span>
 
@@ -411,10 +379,10 @@ export default function MealPage() {
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => adjustIngredient(row.key, -100)}
-                        disabled={row.selected <= 0}
+                        onClick={() => adjustIngredient(row.key, -row.stepGrams)}
+                        disabled={row.selected <= row.minGrams}
                         className="w-9 h-9 rounded-xl bg-white border border-neutral-200 hover:border-[#129442] disabled:opacity-40 flex items-center justify-center cursor-pointer"
-                        aria-label="Decrease 100g"
+                        aria-label={`Decrease ${row.stepGrams}g`}
                       >
                         <Minus className="w-4 h-4" />
                       </button>
@@ -423,9 +391,9 @@ export default function MealPage() {
                       </span>
                       <button
                         type="button"
-                        onClick={() => adjustIngredient(row.key, 100)}
+                        onClick={() => adjustIngredient(row.key, row.stepGrams)}
                         className="w-9 h-9 rounded-xl bg-[#111814] hover:bg-[#129442] text-white flex items-center justify-center cursor-pointer transition-colors"
-                        aria-label="Increase 100g"
+                        aria-label={`Increase ${row.stepGrams}g`}
                       >
                         <Plus className="w-4 h-4" />
                       </button>
@@ -434,40 +402,17 @@ export default function MealPage() {
                 ))}
               </div>
 
-              {/* Air-Fried Fries Add-On (Small / Large) */}
-              <div className="p-4 rounded-2xl bg-[#F7F8F5] border border-neutral-200/80 space-y-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-sm text-[#111814]">
-                    {pick('إضافة بطاطس إير فراير (بدون قلي)', 'Add Air-Fried Crispy Fries')}
-                  </span>
-                  {friesExtra > 0 && (
-                    <span className="text-xs font-extrabold text-[#129442]">
-                      +{friesExtra} {t('brand.currency')}
-                    </span>
-                  )}
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {FRIES_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setFriesSize(opt.id)}
-                      className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all cursor-pointer text-center ${
-                        friesSize === opt.id
-                          ? 'bg-[#129442] text-white border-[#129442] shadow-sm'
-                          : 'bg-white text-[#111814] border-neutral-200 hover:border-[#129442]'
-                      }`}
-                    >
-                      <div>{pick(opt.labelAr, opt.labelEn)}</div>
-                      {opt.price > 0 && (
-                        <div className={`text-[10px] mt-0.5 ${friesSize === opt.id ? 'text-[#d9f99d]' : 'text-[#129442]'}`}>
-                          +{opt.price} {t('brand.currency')}
-                        </div>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              {/* Air-Fried Fries Add-On (with +-50g customization) */}
+              {!isFriesProduct && (
+                <FriesAddonBox
+                  friesSize={friesSize}
+                  onSelectSize={handleSelectFriesSize}
+                  friesAddon={friesAddon}
+                  onAdjustGrams={adjustFriesAddon}
+                  t={t}
+                  pick={pick}
+                />
+              )}
 
               <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[#129442]/8 text-[#0B6A2E] text-xs leading-relaxed">
                 <Info className="w-4 h-4 shrink-0 mt-0.5" />

@@ -7,7 +7,7 @@ function buildSummary(portion) {
   const arParts = [];
   const enParts = [];
   if (Number(portion.chickenGrams) > 0) {
-    arParts.push(`${portion.chickenGrams} جم فراخ`);
+    arParts.push(`${portion.chickenGrams} جم دجاج`);
     enParts.push(`${portion.chickenGrams}g chicken`);
   }
   if (Number(portion.beefGrams) > 0) {
@@ -19,12 +19,16 @@ function buildSummary(portion) {
     enParts.push(`${portion.riceGrams}g rice`);
   }
   if (Number(portion.pastaGrams) > 0) {
-    arParts.push(`${portion.pastaGrams} جم مكرونة`);
+    arParts.push(`${portion.pastaGrams} جم باستا`);
     enParts.push(`${portion.pastaGrams}g pasta`);
   }
   if (Number(portion.vegetablesGrams) > 0) {
     arParts.push(`${portion.vegetablesGrams} جم خضار`);
     enParts.push(`${portion.vegetablesGrams}g veggies`);
+  }
+  if (Number(portion.friesGrams) > 0) {
+    arParts.push(`${portion.friesGrams} جم بطاطس إير فراير`);
+    enParts.push(`${portion.friesGrams}g air-fried fries`);
   }
   return {
     summaryAr: arParts.length ? arParts.join(' • ') : 'وجبة صحية متوازنة',
@@ -54,6 +58,7 @@ function getInitialForm(product, categories) {
       riceGrams: Number(product.standardPortion?.riceGrams ?? 0),
       pastaGrams: Number(product.standardPortion?.pastaGrams ?? 0),
       vegetablesGrams: Number(product.standardPortion?.vegetablesGrams ?? 0),
+      friesGrams: Number(product.standardPortion?.friesGrams ?? 0),
       summaryAr: product.standardPortion?.summaryAr || '',
       summaryEn: product.standardPortion?.summaryEn || '',
     };
@@ -73,13 +78,14 @@ function getInitialForm(product, categories) {
     netProtein: 44,
     carbsGrams: 52,
     fatGrams: 14,
-    chickenGrams: 170,
+    chickenGrams: 190,
     beefGrams: 0,
     riceGrams: 200,
     pastaGrams: 0,
     vegetablesGrams: 50,
-    summaryAr: '170 جم فراخ • 200 جم أرز • 50 جم خضار',
-    summaryEn: '170g chicken • 200g rice • 50g veggies',
+    friesGrams: 0,
+    summaryAr: '190 جم دجاج • 200 جم أرز • 50 جم خضار',
+    summaryEn: '190g chicken • 200g rice • 50g veggies',
   };
 }
 
@@ -102,15 +108,17 @@ export default function AdminProductModal({ product, categories, token, onClose,
     if (isEditing) return; // Don't overwrite grams when editing existing meal
     const cat = categories.find((c) => c.id === newCatId);
     const slug = cat?.slug || '';
-    let preset = { chickenGrams: 170, beefGrams: 0, riceGrams: 200, pastaGrams: 0, vegetablesGrams: 50 };
+    let preset = { chickenGrams: 190, beefGrams: 0, riceGrams: 200, pastaGrams: 0, vegetablesGrams: 50, friesGrams: 0 };
     if (slug === 'beef') {
-      preset = { chickenGrams: 0, beefGrams: 170, riceGrams: 200, pastaGrams: 0, vegetablesGrams: 50 };
+      preset = { chickenGrams: 0, beefGrams: 130, riceGrams: 200, pastaGrams: 0, vegetablesGrams: 50, friesGrams: 0 };
     } else if (slug === 'pasta') {
-      preset = { chickenGrams: 150, beefGrams: 0, riceGrams: 0, pastaGrams: 200, vegetablesGrams: 0 };
+      preset = { chickenGrams: 190, beefGrams: 0, riceGrams: 0, pastaGrams: 200, vegetablesGrams: 0, friesGrams: 0 };
     } else if (slug === 'salads') {
-      preset = { chickenGrams: 120, beefGrams: 0, riceGrams: 0, pastaGrams: 0, vegetablesGrams: 200 };
-    } else if (slug === 'sides') {
-      preset = { chickenGrams: 0, beefGrams: 0, riceGrams: 0, pastaGrams: 0, vegetablesGrams: 0 };
+      preset = { chickenGrams: 120, beefGrams: 0, riceGrams: 0, pastaGrams: 0, vegetablesGrams: 200, friesGrams: 0 };
+    } else if (slug === 'tayebat') {
+      preset = { chickenGrams: 190, beefGrams: 0, riceGrams: 200, pastaGrams: 0, vegetablesGrams: 50, friesGrams: 0 };
+    } else if (slug === 'desserts' || slug === 'ready-to-eat' || slug === 'sides') {
+      preset = { chickenGrams: 0, beefGrams: 0, riceGrams: 0, pastaGrams: 0, vegetablesGrams: 0, friesGrams: 0 };
     }
     const summaries = buildSummary(preset);
     setForm((prev) => ({ ...prev, categoryId: newCatId, ...preset, ...summaries }));
@@ -178,6 +186,7 @@ export default function AdminProductModal({ product, categories, token, onClose,
           beefGrams: Math.max(0, Math.round(Number(form.beefGrams || 0))),
           vegetablesGrams: Math.max(0, Math.round(Number(form.vegetablesGrams || 0))),
           pastaGrams: Math.max(0, Math.round(Number(form.pastaGrams || 0))),
+          friesGrams: Math.max(0, Math.round(Number(form.friesGrams || 0))),
           summaryAr: form.summaryAr.trim() || generated.summaryAr,
           summaryEn: form.summaryEn.trim() || generated.summaryEn,
         },
@@ -387,7 +396,7 @@ export default function AdminProductModal({ product, categories, token, onClose,
                   rows={3}
                   value={form.descriptionAr}
                   onChange={(e) => setField('descriptionAr', e.target.value)}
-                  placeholder="اكتب وصف جذاب لمكونات وتتبيلة الوجبة..."
+                  placeholder="مثال: صدور دجاج مشوية بتتبيلة الأعشاب الطبيعية مع الأرز وخضار السوتيه"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm resize-none"
                 />
               </div>
@@ -488,13 +497,14 @@ export default function AdminProductModal({ product, categories, token, onClose,
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
               {[
-                { key: 'chickenGrams', label: pick('فراخ (جم)', 'Chicken (g)') },
+                { key: 'chickenGrams', label: pick('دجاج (جم)', 'Chicken (g)') },
                 { key: 'beefGrams', label: pick('لحم (جم)', 'Beef (g)') },
                 { key: 'riceGrams', label: pick('أرز (جم)', 'Rice (g)') },
-                { key: 'pastaGrams', label: pick('مكرونة (جم)', 'Pasta (g)') },
+                { key: 'pastaGrams', label: pick('باستا (جم)', 'Pasta (g)') },
                 { key: 'vegetablesGrams', label: pick('خضار (جم)', 'Veggies (g)') },
+                { key: 'friesGrams', label: pick('بطاطس (جم)', 'Fries (g)') },
               ].map((g) => (
                 <div key={g.key}>
                   <label className="block text-[11px] font-bold text-[#5A665F] mb-1">{g.label}</label>
@@ -518,7 +528,7 @@ export default function AdminProductModal({ product, categories, token, onClose,
                 <input
                   value={form.summaryAr}
                   onChange={(e) => setField('summaryAr', e.target.value)}
-                  placeholder="170 جم فراخ • 200 جم أرز • 50 جم خضار"
+                  placeholder="190 جم دجاج • 200 جم أرز • 50 جم خضار"
                   className="w-full px-3 py-2 rounded-xl bg-white border border-neutral-300 text-xs"
                 />
               </div>
@@ -530,7 +540,7 @@ export default function AdminProductModal({ product, categories, token, onClose,
                   dir="ltr"
                   value={form.summaryEn}
                   onChange={(e) => setField('summaryEn', e.target.value)}
-                  placeholder="170g chicken • 200g rice • 50g veggies"
+                  placeholder="190g chicken • 200g rice • 50g veggies"
                   className="w-full px-3 py-2 rounded-xl bg-white border border-neutral-300 text-xs"
                 />
               </div>

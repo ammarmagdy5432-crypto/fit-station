@@ -258,7 +258,7 @@ export default function Hero3DBurger({ onExploreMenu, onExploreSubscriptions }) 
           className="flex flex-wrap items-center justify-center gap-2.5 pt-2"
         >
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10 backdrop-blur-md text-xs">
-            <span className="font-display font-extrabold text-[#78C832]">29+</span>
+            <span className="font-display font-extrabold text-[#78C832]">40+</span>
             <span className="text-neutral-300">{t('hero.stat1Label')}</span>
           </div>
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10 backdrop-blur-md text-xs">

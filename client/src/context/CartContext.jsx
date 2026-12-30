@@ -57,12 +57,18 @@ export function CartProvider({ children }) {
     customizations = [],
     friesSize = 'NONE',
     riceType = null,
-    sourceEvent = null
+    sourceEvent = null,
+    friesAddon = null
   ) => {
-    const friesPrice = friesSize === 'LARGE' ? 55 : friesSize === 'SMALL' ? 35 : 0;
-    const extraPerUnit =
-      customizations.reduce((sum, c) => sum + Number(c.extraPrice || 0), 0) + friesPrice;
-    const sig = `${product.id}::${friesSize}::${riceType || 'NONE'}::${JSON.stringify(
+    const hasFries = Boolean(friesSize && friesSize !== 'NONE');
+    const friesGrams = hasFries ? Number(friesAddon?.grams || 200) : 0;
+    const friesPrice = hasFries ? Number(friesAddon?.price ?? 55) : 0;
+    const extraPerUnit = Number(
+      (customizations.reduce((sum, c) => sum + Number(c.extraPrice || 0), 0) + friesPrice).toFixed(2)
+    );
+    const sig = `${product.id}::${friesSize}${
+      hasFries ? `-${friesGrams}` : ''
+    }::${riceType || 'NONE'}::${JSON.stringify(
       customizations.map((c) => [c.ingredient, c.selectedGrams]).sort()
     )}`;
     const imgUrl =
@@ -87,6 +93,7 @@ export function CartProvider({ children }) {
           quantity,
           customizations,
           friesSize,
+          friesGrams,
           friesPrice,
           riceType,
           extraPerUnit,

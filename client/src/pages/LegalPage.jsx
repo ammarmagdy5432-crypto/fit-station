@@ -48,14 +48,14 @@ const POLICIES = {
       {
         hAr: '2. سياسة تخصيص الكميات (الجرامات)',
         hEn: '2. Portion Customization Rules',
-        pAr: 'يمكنك زيادة كمية الأرز (+30 ج.م)، الفراخ (+60 ج.م)، اللحم (+80 ج.م)، أو الخضار (+25 ج.م) لكل 100 جرام إضافي. تقليل أي مكون عن الكمية القياسية لا يخفض سعر الوجبة الأساسي، ولا يتم احتساب أي تكلفة إلا على الإضافات التي تختارها فقط.',
-        pEn: 'You may add extra Rice (+30 EGP), Chicken (+60 EGP), Beef (+80 EGP), or Vegetables (+25 EGP) per 100g. Reducing an ingredient below the standard portion does not lower the base meal price, and you are never billed for unselected extras.',
+        pAr: 'يمكنك زيادة كمية الأرز (+15 ج.م)، الدجاج (+30 ج.م)، اللحم (+40 ج.م)، أو الخضار (+12.5 ج.م) لكل 50 جراماً إضافياً. تقليل أي مكون عن الكمية القياسية لا يخفض سعر الوجبة الأساسي، ولا يتم احتساب أي تكلفة إلا على الإضافات التي تختارها فقط.',
+        pEn: 'You may add extra Rice (+15 EGP), Chicken (+30 EGP), Beef (+40 EGP), or Vegetables (+12.5 EGP) per +50g increment. Reducing an ingredient below the standard portion does not lower the base meal price, and you are never billed for unselected extras.',
       },
       {
         hAr: '3. الشفافية الغذائية',
         hEn: '3. Nutritional Transparency',
-        pAr: 'تُوزن البروتينات في فيت ستيشن بعد التسوية (170 جم فراخ أو 130 جم لحم) وفقاً لمعايير المنيو الرسمي، مع توضيح السعرات والماكروز التقريبية لكل وجبة.',
-        pEn: 'Proteins at Fit Station are weighed post-cooking (170g chicken or 130g beef) per official menu standards, with transparent calorie and macro information shown per meal.',
+        pAr: 'تُوزن البروتينات في فيت ستيشن بعد التسوية (190 جم دجاج أو 130–170 جم لحم) وفقاً لمعايير المنيو الرسمي، مع توضيح السعرات والماكروز التقريبية لكل وجبة.',
+        pEn: 'Proteins at Fit Station are weighed post-cooking (190g chicken or 130–170g beef) per official menu standards, with transparent calorie and macro information shown per meal.',
       },
     ],
   },
@@ -67,7 +67,7 @@ const POLICIES = {
     updatedEn: 'Last updated: December 2026',
     sections: [
       {
-        hAr: '1. نظام أرصدة الوجبات المرن (30 يوم)',
+        hAr: '1. نظام أرصدة الوجبات المرن (30 يوماً)',
         hEn: '1. Flexible 30-Day Meal Credits',
         pAr: 'تعتمد اشتراكات فيت ستيشن على أرصدة وجبات مرنة صالحة لمدة 30 يوماً من تاريخ التفعيل. لا يوجد إلزام بتوصيل يومي — يمكنك الطلب وقتما تشاء وتقسيم أرصدتك على عدة طلبات، حيث تخصم كل وجبة رصيداً واحداً فقط.',
         pEn: 'Fit Station subscriptions work through flexible meal credits valid for 30 days from activation. There is no mandatory daily delivery — order whenever you want across multiple orders, with 1 meal deducting 1 credit.',

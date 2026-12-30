@@ -627,7 +627,7 @@ export default function AdminDashboardPage() {
                       className="p-3.5 rounded-2xl bg-[#F7F8F5] hover:bg-amber-50 border border-neutral-200 text-[#111814] text-xs font-bold flex items-center gap-2 cursor-pointer"
                     >
                       <CreditCard className="w-4 h-4 text-amber-600 shrink-0" />
-                      <span>{pick('طلبات إنستاباي', 'InstaPay Queue')}</span>
+                      <span>{pick('طلبات إنستا باي', 'InstaPay Queue')}</span>
                     </button>
                     <button
                       onClick={handleExportOrdersCsv}
@@ -646,7 +646,7 @@ export default function AdminDashboardPage() {
                 <div className="bg-white rounded-3xl border border-neutral-200 p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="font-display font-extrabold text-sm text-[#111814]">
-                      {pick('تحويلات إنستاباي بانتظار المراجعة', 'Pending InstaPay Verification')}
+                      {pick('تحويلات إنستا باي بانتظار المراجعة', 'Pending InstaPay Verification')}
                     </h3>
                     <button
                       onClick={() => setTab('payments')}
@@ -750,7 +750,7 @@ export default function AdminDashboardPage() {
           <div className="space-y-4">
             {payments.length === 0 ? (
               <div className="bg-white rounded-3xl border border-neutral-200 p-10 text-center text-sm text-[#5A665F]">
-                {pick('لا توجد طلبات تحويل إنستاباي حالياً.', 'No InstaPay requests yet.')}
+                {pick('لا توجد طلبات تحويل إنستا باي حالياً.', 'No InstaPay requests yet.')}
               </div>
             ) : (
               payments.map((p) => (
@@ -1011,7 +1011,10 @@ export default function AdminDashboardPage() {
                                 }`}
                               >
                                 {daysLeft > 0
-                                  ? pick(`متبقي ${daysLeft} يوم`, `${daysLeft}d left`)
+                                  ? pick(
+                                      `متبقي ${daysLeft} ${daysLeft >= 11 ? 'يوماً' : daysLeft >= 3 ? 'أيام' : 'يوم'}`,
+                                      `${daysLeft}d left`
+                                    )
                                   : pick('منتهي الصلاحية', 'Expired')}
                               </span>
                             )}
@@ -1379,7 +1382,7 @@ export default function AdminDashboardPage() {
                             </span>
                             {it.customizations?.length > 0 && (
                               <span className="text-[#129442] ms-1.5">
-                                ({it.customizations.map((c) => `${c.ingredient}:${c.selectedGrams}g`).join(', ')})
+                                ({it.customizations.map((c) => `${t(`customizer.ingredients.${c.ingredient}`)}:${c.selectedGrams}g`).join(', ')})
                               </span>
                             )}
                           </div>
@@ -1472,7 +1475,10 @@ export default function AdminDashboardPage() {
                           {pl.mealCredits} {pick('وجبة', 'meals')} • {Number(pl.pricePerMeal)}/{pick('وجبة', 'meal')}
                         </div>
                         <div className="text-[10px] text-neutral-400">
-                          {pick(`صلاحية ${pl.durationDays} يوم`, `${pl.durationDays} days validity`)}
+                          {pick(
+                        `صلاحية ${pl.durationDays} ${pl.durationDays >= 11 ? 'يوماً' : pl.durationDays >= 3 ? 'أيام' : 'يوم'}`,
+                        `${pl.durationDays} days validity`
+                      )}
                         </div>
                       </div>
                     </div>

@@ -5,9 +5,11 @@ import {
   ArrowUpLeft,
   ArrowUpRight,
   Beef,
+  CakeSlice,
   Drumstick,
   Flame,
   Loader2,
+  PackageCheck,
   Plus,
   Salad,
   Sparkles,
@@ -27,6 +29,10 @@ const CATEGORY_ICONS = {
   beef: Beef,
   pasta: UtensilsCrossed,
   salads: Salad,
+  tayebat: Sparkles,
+  desserts: CakeSlice,
+  'ready-to-eat': PackageCheck,
+  sides: Utensils,
 };
 
 function ShowcaseTile({ product, imageOverride, aspectClass = 'aspect-[4/3]', onOpen, onAdd, pick, t }) {
@@ -113,6 +119,7 @@ export default function HomePage() {
       },
       { product: bySlug('grilled-chicken-breast') || byCat('chicken', 0), aspect: 'aspect-[3/2]' },
       { product: bySlug('caesar-salad') || byCat('salads', 0), aspect: 'aspect-square' },
+      { product: bySlug('choco-bars') || byCat('desserts', 0), aspect: 'aspect-[4/3]' },
 
       // Column 2 flow (desktop) — Beef Burger placed cleanly in the 3rd/4th row!
       { product: bySlug('chicken-shish-tawook') || byCat('chicken', 2), aspect: 'aspect-[4/3]' },
@@ -132,6 +139,7 @@ export default function HomePage() {
       { product: bySlug('pesto-pasta') || byCat('pasta', 2), aspect: 'aspect-square' },
       { product: bySlug('grilled-kofta') || byCat('beef', 4), aspect: 'aspect-[4/3]' },
       { product: bySlug('pink-sauce-pasta') || byCat('pasta', 3), aspect: 'aspect-[3/2]' },
+      { product: bySlug('overnight-oats-berry') || byCat('ready-to-eat', 0), aspect: 'aspect-[4/3]' },
     ].filter((item) => Boolean(item.product));
   }, [products]);
 
@@ -225,7 +233,7 @@ export default function HomePage() {
             </motion.div>
           </div>
 
-          {/* 2. 4 Category Tiles */}
+          {/* 2. Category Tiles */}
           <div className="space-y-5">
             <div>
               <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#78C832]">
@@ -237,9 +245,7 @@ export default function HomePage() {
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-              {categories
-                .filter((c) => ['chicken', 'beef', 'pasta', 'salads'].includes(c.slug))
-                .map((cat, idx) => {
+              {categories.map((cat, idx) => {
                 const Icon = CATEGORY_ICONS[cat.slug] || Utensils;
                 return (
                   <motion.div
@@ -306,8 +312,8 @@ export default function HomePage() {
               </h2>
               <p className="text-xs sm:text-sm text-neutral-400">
                 {pick(
-                  'مزيج مختار من وجبات اللحوم والفراخ والباستا والسلطات — اضغط على أي وجبة لتفصيلها بالجرام.',
-                  'A curated blend of Beef, Chicken, Pasta & Salads — tap any dish to customize to the gram.'
+                  'تشكيلة مختارة من وجبات الدجاج واللحوم والباستا والسلطات والطيبات والحلويات ووجبات Ready to Eat — اضغط على أي وجبة لتخصيصها بالجرام.',
+                  'A curated blend of Chicken, Beef, Pasta, Salads, Al-Tayebat, Desserts & Ready to Eat — tap any dish to customize to the gram.'
                 )}
               </p>
             </div>
@@ -316,7 +322,7 @@ export default function HomePage() {
               to="/menu"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#129442] hover:bg-[#15a84b] text-white text-xs sm:text-sm font-bold transition-colors shadow-lg shadow-[#129442]/20"
             >
-              <span>{pick('تصفح كل الـ 29 وجبة', 'Explore All 29 Meals')}</span>
+              <span>{pick('تصفح المنيو الكامل', 'Explore Full Menu')}</span>
               <ArrowIcon className="w-4 h-4" />
             </Link>
           </div>

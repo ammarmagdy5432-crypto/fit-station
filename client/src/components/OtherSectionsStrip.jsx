@@ -1,7 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowUpLeft, ArrowUpRight, Beef, Drumstick, Salad, Sparkles, UtensilsCrossed, LayoutGrid } from 'lucide-react';
+import {
+  ArrowUpLeft,
+  ArrowUpRight,
+  Beef,
+  CakeSlice,
+  Drumstick,
+  LayoutGrid,
+  PackageCheck,
+  Salad,
+  Sparkles,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { useI18n } from '../i18n/I18nContext';
 
 const ALL_SECTIONS = [
@@ -11,8 +22,8 @@ const ALL_SECTIONS = [
     labelKey: 'nav.chicken',
     image: '/assets/sections/chicken.webp',
     icon: Drumstick,
-    badgeAr: '10 وجبات • 170 جم فراخ',
-    badgeEn: '10 Meals • 170g Chicken',
+    badgeAr: '10 وجبات • 190 جم دجاج',
+    badgeEn: '10 Meals • 190g Chicken',
   },
   {
     id: 'beef',
@@ -20,8 +31,8 @@ const ALL_SECTIONS = [
     labelKey: 'nav.beef',
     image: '/assets/sections/beef.webp',
     icon: Beef,
-    badgeAr: '9 وجبات • 130 جم لحم',
-    badgeEn: '9 Meals • 130g Beef',
+    badgeAr: '9 وجبات • 130–170 جم لحم',
+    badgeEn: '9 Meals • 130–170g Beef',
   },
   {
     id: 'pasta',
@@ -42,13 +53,40 @@ const ALL_SECTIONS = [
     badgeEn: '5 Crisp Daily Bowls',
   },
   {
+    id: 'tayebat',
+    to: '/category/tayebat',
+    labelKey: 'nav.tayebat',
+    image: '/assets/sections/tayebat.webp',
+    icon: Sparkles,
+    badgeAr: 'أطباق الطيبات المختارة',
+    badgeEn: 'Curated Al-Tayebat Dishes',
+  },
+  {
+    id: 'desserts',
+    to: '/category/desserts',
+    labelKey: 'nav.desserts',
+    image: '/assets/sections/desserts.webp',
+    icon: CakeSlice,
+    badgeAr: '10 أصناف حلويات صحية',
+    badgeEn: '10 Healthy Desserts',
+  },
+  {
+    id: 'ready-to-eat',
+    to: '/category/ready-to-eat',
+    labelKey: 'nav.readyToEat',
+    image: '/assets/sections/ready-to-eat.webp',
+    icon: PackageCheck,
+    badgeAr: 'وجبات جاهزة للتناول فوراً',
+    badgeEn: 'Grab & Go Ready Meals',
+  },
+  {
     id: 'menu',
     to: '/menu',
     labelKey: 'nav.allMeals',
     image: '/assets/fit-station-meals-final/chicken-shish-tawook.webp',
     icon: LayoutGrid,
-    badgeAr: 'المنيو الكامل (29 وجبة)',
-    badgeEn: 'Full Menu (29 Meals)',
+    badgeAr: 'المنيو الكامل',
+    badgeEn: 'Full Menu',
   },
   {
     id: 'subscriptions',
@@ -56,7 +94,7 @@ const ALL_SECTIONS = [
     labelKey: 'nav.offers',
     image: '/assets/fit-station-meals-final/fit-burger.jpg',
     icon: Sparkles,
-    badgeAr: 'باقات مرنة لمدة 30 يوم',
+    badgeAr: 'باقات مرنة لمدة 30 يوماً',
     badgeEn: 'Flexible 30-Day Packs',
   },
 ];

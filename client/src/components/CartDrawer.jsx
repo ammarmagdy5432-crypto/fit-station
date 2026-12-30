@@ -119,9 +119,10 @@ export default function CartDrawer() {
                           )}
                           {item.friesSize && item.friesSize !== 'NONE' && (
                             <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#129442]/12 border border-[#129442]/25 text-[#0B6A2E] font-bold">
-                              {item.friesSize === 'LARGE'
-                                ? pick('بطاطس إير فراير (كبير) +55', 'Air-Fried Fries (L) +55')
-                                : pick('بطاطس إير فراير (صغير) +35', 'Air-Fried Fries (S) +35')}
+                              {pick(
+                                `بطاطس إير فراير (${item.friesGrams || 200} جم) +${item.friesPrice ?? 55}`,
+                                `Air-Fried Fries (${item.friesGrams || 200}g) +${item.friesPrice ?? 55}`
+                              )}
                             </span>
                           )}
                           {item.customizations?.map((c, idx) => (
@@ -138,7 +139,7 @@ export default function CartDrawer() {
 
                       <div className="flex items-center justify-between pt-1">
                         <span className="text-sm font-extrabold text-[#129442]">
-                          {((item.unitPrice + item.extraPerUnit) * item.quantity).toFixed(0)}{' '}
+                          {Number(((item.unitPrice + item.extraPerUnit) * item.quantity).toFixed(2))}{' '}
                           {t('brand.currency')}
                         </span>
                         <div className="flex items-center gap-1.5 bg-white rounded-lg border border-neutral-200 px-1.5 py-0.5">

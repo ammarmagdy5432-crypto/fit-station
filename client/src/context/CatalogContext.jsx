@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { api } from '../lib/api';
 
 const CatalogContext = createContext(null);
-const CACHE_KEY = 'fs_catalog_cache_v7';
+const CACHE_KEY = 'fs_catalog_cache_v16';
 
 function readInitialCache() {
   try {

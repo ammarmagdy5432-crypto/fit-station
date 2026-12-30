@@ -168,6 +168,9 @@ export default function CheckoutPage() {
           productId: item.productId,
           quantity: item.quantity,
           friesSize: item.friesSize || 'NONE',
+          ...(item.friesSize && item.friesSize !== 'NONE'
+            ? { friesGrams: item.friesGrams || 200 }
+            : {}),
           ...(item.riceType ? { riceType: item.riceType } : {}),
           customizations: (item.customizations || []).map((c) => ({
             ingredient: c.ingredient,
@@ -367,7 +370,7 @@ export default function CheckoutPage() {
 
               <p className="text-xs text-[#5A665F] leading-relaxed">
                 {pick(
-                  'حوّل قيمة الطلب بالظبط على رقم إنستا باي التالي ثم ارفع صورة إيصال التحويل لتأكيد طلبك:',
+                  'حوّل قيمة الطلب بدقة إلى رقم إنستا باي التالي، ثم أرفق صورة إيصال التحويل لتأكيد طلبك:',
                   'Transfer the exact order total to our InstaPay number below, then upload the transfer receipt screenshot:'
                 )}
               </p>
@@ -439,7 +442,7 @@ export default function CheckoutPage() {
 
               <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
                 {pick(
-                  'ملاحظة: يتم مراجعة إيصال إنستا باي وتأكيد الطلب من الإدارة للبدء في التحضير والتوصيل فوراً.',
+                  'ملاحظة: تتم مراجعة إيصال إنستا باي وتأكيد الطلب من الإدارة للبدء في التحضير والتوصيل فوراً.',
                   'Note: Your InstaPay receipt is reviewed by Fit Station admin to confirm and start preparing your order.'
                 )}
               </div>
@@ -497,9 +500,10 @@ export default function CheckoutPage() {
                       )}
                       {item.friesSize && item.friesSize !== 'NONE' && (
                         <div className="text-[11px] font-bold text-[#129442] mt-0.5">
-                          {item.friesSize === 'LARGE'
-                            ? pick('+ بطاطس إير فراير (كبير) — 55 ج.م', '+ Air-Fried Fries (Large) — 55 EGP')
-                            : pick('+ بطاطس إير فراير (صغير) — 35 ج.م', '+ Air-Fried Fries (Small) — 35 EGP')}
+                          {pick(
+                            `+ بطاطس إير فراير (${item.friesGrams || 200} جم) — ${item.friesPrice ?? 55} ج.م`,
+                            `+ Air-Fried Fries (${item.friesGrams || 200}g) — ${item.friesPrice ?? 55} EGP`
+                          )}
                         </div>
                       )}
                       {item.customizations?.length > 0 && (
@@ -511,7 +515,7 @@ export default function CheckoutPage() {
                       )}
                     </div>
                     <div className="font-bold shrink-0">
-                      {((item.unitPrice + item.extraPerUnit) * item.quantity).toFixed(0)} {t('brand.currency')}
+                      {Number(((item.unitPrice + item.extraPerUnit) * item.quantity).toFixed(2))} {t('brand.currency')}
                     </div>
                   </div>
                 ))}

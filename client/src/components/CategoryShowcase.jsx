@@ -25,6 +25,26 @@ const CATEGORY_THEMES = {
     badge: 'bg-[#129442] text-white',
     border: 'border-[#129442]/20',
   },
+  tayebat: {
+    bg: 'bg-white',
+    badge: 'bg-[#129442]/10 text-[#129442]',
+    border: 'border-neutral-200',
+  },
+  desserts: {
+    bg: 'bg-[#FAF7F2]',
+    badge: 'bg-amber-100 text-amber-900',
+    border: 'border-neutral-200',
+  },
+  'ready-to-eat': {
+    bg: 'bg-[#EFF6F0]',
+    badge: 'bg-[#0A0E0C] text-[#78C832]',
+    border: 'border-[#129442]/20',
+  },
+  sides: {
+    bg: 'bg-[#F2F4EF]',
+    badge: 'bg-[#129442]/10 text-[#129442]',
+    border: 'border-neutral-200',
+  },
 };
 
 export default function CategoryShowcase({ categories = [], products = [], onExploreCategory, onOpenDetails }) {

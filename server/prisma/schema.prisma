@@ -19,6 +19,7 @@ enum IngredientType {
   CHICKEN
   BEEF
   VEGETABLES
+  FRIES
 }
 
 enum OrderStatus {
@@ -215,6 +216,7 @@ model StandardPortion {
   beefGrams       Int     @default(0)
   vegetablesGrams Int     @default(0)
   pastaGrams      Int     @default(0)
+  friesGrams      Int     @default(0)
   summaryAr       String
   summaryEn       String
 
@@ -227,7 +229,7 @@ model CustomizationPricing {
   nameAr       String
   nameEn       String
   pricePer100g Decimal        @db.Decimal(10, 2)
-  stepGrams    Int            @default(100)
+  stepGrams    Int            @default(50)
   maxExtra     Int            @default(500)
   isActive     Boolean        @default(true)
   updatedAt    DateTime       @updatedAt

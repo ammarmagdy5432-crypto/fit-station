@@ -25,7 +25,7 @@ function getInitialPlan(plan) {
     billingCycle: 'MONTHLY',
     nameAr: '',
     nameEn: '',
-    subtitleAr: 'رصيد مرن لمدة 30 يوم بدون إلزام يومي',
+    subtitleAr: 'رصيد مرن لمدة 30 يوماً بدون إلزام يومي',
     subtitleEn: 'Flexible 30-day meal credits with zero daily lock-in',
     mealCredits: 20,
     durationDays: 30,
@@ -33,7 +33,7 @@ function getInitialPlan(plan) {
     isMixedProtein: true,
     isPopular: false,
     isActive: true,
-    benefitsAr: ['صلاحية مرنة لمدة 30 يوم', 'اختر وجباتك بحرية من المنيو'],
+    benefitsAr: ['صلاحية مرنة لمدة 30 يوماً', 'اختر وجباتك بحرية من المنيو'],
     benefitsEn: ['Flexible 30-day validity', 'Choose any meals freely from the menu'],
   };
 }

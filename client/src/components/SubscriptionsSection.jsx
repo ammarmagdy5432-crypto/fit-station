@@ -103,7 +103,11 @@ export default function SubscriptionsSection({ plans = [], onSelectPlan }) {
                     </span>
                     <span className="inline-flex items-center gap-1 text-xs opacity-75">
                       <Calendar className="w-3.5 h-3.5" />
-                      {plan.durationDays} {pick('يوم', 'Days')}
+                      {plan.durationDays}{' '}
+                      {pick(
+                        plan.durationDays >= 11 ? 'يوماً' : plan.durationDays >= 3 ? 'أيام' : 'يوم',
+                        'Days'
+                      )}
                     </span>
                   </div>
 

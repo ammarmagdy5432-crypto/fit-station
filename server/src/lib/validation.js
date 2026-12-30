@@ -34,7 +34,7 @@ export const resetPasswordSchema = z.object({
 });
 
 const customizationInputSchema = z.object({
-  ingredient: z.enum(['RICE', 'CHICKEN', 'BEEF', 'VEGETABLES']),
+  ingredient: z.enum(['RICE', 'CHICKEN', 'BEEF', 'VEGETABLES', 'FRIES']),
   selectedGrams: z.number().int().min(0).max(1500),
 });
 
@@ -51,7 +51,8 @@ export const createOrderSchema = z.object({
       z.object({
         productId: z.string().min(1),
         quantity: z.number().int().min(1).max(20),
-        friesSize: z.enum(['NONE', 'SMALL', 'LARGE']).optional().default('NONE'),
+        friesSize: z.enum(['NONE', 'STANDARD', 'SMALL', 'LARGE']).optional().default('NONE'),
+        friesGrams: z.number().int().min(50).max(1500).optional(),
         riceType: z.enum(['WHITE', 'BASMATI']).optional(),
         customizations: z.array(customizationInputSchema).optional().default([]),
       })
@@ -102,6 +103,7 @@ export const adminProductSchema = z.object({
     beefGrams: z.number().int().min(0).default(0),
     vegetablesGrams: z.number().int().min(0).default(0),
     pastaGrams: z.number().int().min(0).default(0),
+    friesGrams: z.number().int().min(0).default(0),
     summaryAr: z.string().trim().min(2).max(200),
     summaryEn: z.string().trim().min(2).max(200),
   }),
